@@ -1,6 +1,5 @@
 package com.m.s.micosaver.services
 
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -37,13 +36,13 @@ class FcmService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
         val data = message.data
-        Log.d(TAG, "onMessageReceived: ${data}")
         FirebaseHelper.logEvent("ms_receive_msg")
         ConditionalPollingManager.beginDirectFcmHandling()
-        ConditionalPollingManager.saveFcmMessage(data)
         ConditionalPollingManager.start("fcm_message", enqueueImmediate = false)
+        FcmMsgHelper.setAppChannel(data)
 
         val fcmType = data["msg_type"]?.toIntOrNull() ?: 0
+        Log.d(TAG, "onMessageReceived: type=$fcmType")
         when(fcmType){
             0 ->{//视频
                 Log.i(TAG, "receive video message")
@@ -119,9 +118,7 @@ class FcmService : FirebaseMessagingService() {
         private var idIndex = 0
 
         fun sendMsg(msg: Map<String, String>, onComplete: () -> Unit = {}) {
-            setAppChannel(msg)
             val blockedReason = FcmNotificationConditions.blockedReason(
-                msg,
                 trackFcmAnalytics = true,
             )
             if (blockedReason != null) {
@@ -147,7 +144,7 @@ class FcmService : FirebaseMessagingService() {
                     if (array.length() <= 0) {
                         logEventFail("video_empty")
                     } else {
-                        startSend(msg, array)
+                        startSend(array)
                     }
                 } catch (e: Exception) {
                     Log.i(TAG, "parse video message failed", e)
@@ -158,19 +155,18 @@ class FcmService : FirebaseMessagingService() {
             }
         }
 
-        private suspend fun startSend(msg: Map<String, String>, array: JSONArray) {
+        private suspend fun startSend(array: JSONArray) {
             val contentList = getMsgContent()
             for (index in 0 until array.length()) {
                 val json = array.getJSONObject(index)
                 val parseUrl = json.getString("or_url")
                 val coverUrl = json.getString("cover")
                 val content = getMsgContent(contentList)
-                sendMsg(msg, parseUrl, coverUrl, content)
+                sendMsg(parseUrl, coverUrl, content)
             }
         }
 
         private suspend fun sendMsg(
-            msg: Map<String, String>,
             parseUrl: String,
             coverUrl: String,
             content: Pair<Int, Int>,
@@ -178,7 +174,7 @@ class FcmService : FirebaseMessagingService() {
             val msgId = getMsgId()
             val coverBitmap = createCoverBitmap(coverUrl)
             withContext(Dispatchers.Main) {
-                val blockedReason = FcmNotificationConditions.blockedReason(msg)
+                val blockedReason = FcmNotificationConditions.blockedReason()
                 if (blockedReason != null) {
                     Log.i(TAG, "drop video notification before send: $blockedReason")
                     return@withContext
@@ -237,7 +233,7 @@ class FcmService : FirebaseMessagingService() {
             })
         }
 
-        private fun setAppChannel(msg: Map<String, String>) {
+        fun setAppChannel(msg: Map<String, String>) {
             val time = msg["ts"]
             if (time.isNullOrEmpty()) return
             try {

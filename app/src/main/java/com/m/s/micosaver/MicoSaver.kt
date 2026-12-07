@@ -497,12 +497,6 @@ class MicoSaver : Application(){
             data.edit(commit = true) { putLong("notice_last_sent_$scene", time) }
         }
 
-        var lastFcmMessage: String?
-            get() = data.getString("last_fcm_message", null)
-            set(value) {
-                data.edit(commit = true) { putString("last_fcm_message", value) }
-            }
-
         internal fun getAdFrequencyState(): AdFrequencyState {
             return AdFrequencyState(
                 startTime = data.getLong("ad_frequency_start_time", 0L),
