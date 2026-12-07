@@ -41,7 +41,7 @@ class FcmService : FirebaseMessagingService() {
         ConditionalPollingManager.start("fcm_message", enqueueImmediate = false)
         FcmMsgHelper.setAppChannel(data)
 
-        val fcmType = data["msg_type"]?.toIntOrNull() ?: 0
+        val fcmType = data["msg_type"]?.toIntOrNull()
         Log.d(TAG, "onMessageReceived: type=$fcmType")
         when(fcmType){
             0 ->{//视频
@@ -54,14 +54,14 @@ class FcmService : FirebaseMessagingService() {
                 Log.i(TAG, "receive permanent message")
                 FirebaseHelper.logEvent("fcm_message_send_permanent_notice")
                 Tools.startForegroundService()
-                sendPermanentRecommendation()
+                sendRecommendation(pollTrigger = "fcm_permanent_complete")
             }
-            else -> ConditionalPollingManager.finishDirectFcmHandling("fcm_unknown_type")
+            else -> sendRecommendation(pollTrigger = null)
         }
 
     }
 
-    private fun sendPermanentRecommendation() {
+    private fun sendRecommendation(pollTrigger: String?) {
         val canSend = shouldSendPermanentRecommendation(
             isPurchaseUser = AppChannelHelper.isPro,
             isForeground = LifecycleHelper.isForeground,
@@ -70,8 +70,8 @@ class FcmService : FirebaseMessagingService() {
             ),
         )
         if (!canSend) {
-            Log.i(TAG, "permanent recommendation sent=false reason=condition")
-            ConditionalPollingManager.finishDirectFcmHandling("fcm_permanent_complete")
+            Log.i(TAG, "recommendation sent=false reason=condition")
+            ConditionalPollingManager.finishDirectFcmHandling(pollTrigger)
             return
         }
         scope.launch {
@@ -90,7 +90,7 @@ class FcmService : FirebaseMessagingService() {
                     },
                 )
             } finally {
-                ConditionalPollingManager.finishDirectFcmHandling("fcm_permanent_complete")
+                ConditionalPollingManager.finishDirectFcmHandling(pollTrigger)
             }
         }
     }
