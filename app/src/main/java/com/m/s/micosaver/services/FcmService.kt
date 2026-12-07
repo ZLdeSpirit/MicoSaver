@@ -21,8 +21,9 @@ import com.m.s.micosaver.helper.LifecycleHelper
 import com.m.s.micosaver.helper.NotificationIntervalLimiter
 import com.m.s.micosaver.helper.ParamsHelper
 import com.m.s.micosaver.helper.RecommendationNotificationSender
+import com.m.s.micosaver.helper.SceneNotificationManager
 import com.m.s.micosaver.helper.SendMsgHelper
-import com.m.s.micosaver.helper.shouldSendPermanentRecommendation
+import com.m.s.micosaver.helper.shouldSendFcmPushRecommendation
 import com.m.s.micosaver.ms
 import com.m.s.micosaver.utils.Tools
 import kotlinx.coroutines.Dispatchers
@@ -54,15 +55,16 @@ class FcmService : FirebaseMessagingService() {
                 Log.i(TAG, "receive permanent message")
                 FirebaseHelper.logEvent("fcm_message_send_permanent_notice")
                 Tools.startForegroundService()
-                sendRecommendation(pollTrigger = "fcm_permanent_complete")
+                SceneNotificationManager.schedule(SceneNotificationManager.Scene.FCM_PERMANENT)
+                ConditionalPollingManager.finishDirectFcmHandling(null)
             }
-            else -> sendRecommendation(pollTrigger = null)
+            else -> sendRecommendation()
         }
 
     }
 
-    private fun sendRecommendation(pollTrigger: String?) {
-        val canSend = shouldSendPermanentRecommendation(
+    private fun sendRecommendation() {
+        val canSend = shouldSendFcmPushRecommendation(
             isPurchaseUser = AppChannelHelper.isPro,
             isForeground = LifecycleHelper.isForeground,
             intervalAllowed = NotificationIntervalLimiter.canSend(
@@ -71,7 +73,7 @@ class FcmService : FirebaseMessagingService() {
         )
         if (!canSend) {
             Log.i(TAG, "recommendation sent=false reason=condition")
-            ConditionalPollingManager.finishDirectFcmHandling(pollTrigger)
+            ConditionalPollingManager.finishDirectFcmHandling(null)
             return
         }
         scope.launch {
@@ -80,7 +82,7 @@ class FcmService : FirebaseMessagingService() {
                     logType = NotificationIntervalLimiter.FCM_PUSH,
                     intervalScene = NotificationIntervalLimiter.FCM_PUSH,
                     finalCheck = {
-                        shouldSendPermanentRecommendation(
+                        shouldSendFcmPushRecommendation(
                             isPurchaseUser = AppChannelHelper.isPro,
                             isForeground = LifecycleHelper.isForeground,
                             intervalAllowed = NotificationIntervalLimiter.canSend(
@@ -90,7 +92,7 @@ class FcmService : FirebaseMessagingService() {
                     },
                 )
             } finally {
-                ConditionalPollingManager.finishDirectFcmHandling(pollTrigger)
+                ConditionalPollingManager.finishDirectFcmHandling(null)
             }
         }
     }

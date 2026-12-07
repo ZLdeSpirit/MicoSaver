@@ -7,11 +7,11 @@ import org.junit.Test
 
 class FcmNotificationConditionsTest {
     @Test
-    fun permanentRecommendationRequiresPurchaseBackgroundAndInterval() {
-        assertTrue(shouldSendPermanentRecommendation(true, false, true))
-        assertFalse(shouldSendPermanentRecommendation(false, false, true))
-        assertFalse(shouldSendPermanentRecommendation(true, true, true))
-        assertFalse(shouldSendPermanentRecommendation(true, false, false))
+    fun fcmPushRecommendationRequiresPurchaseBackgroundAndInterval() {
+        assertTrue(shouldSendFcmPushRecommendation(true, false, true))
+        assertFalse(shouldSendFcmPushRecommendation(false, false, true))
+        assertFalse(shouldSendFcmPushRecommendation(true, true, true))
+        assertFalse(shouldSendFcmPushRecommendation(true, false, false))
     }
 
     @Test

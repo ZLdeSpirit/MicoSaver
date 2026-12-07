@@ -41,7 +41,7 @@ object FcmNotificationConditions {
     }
 }
 
-internal fun shouldSendPermanentRecommendation(
+internal fun shouldSendFcmPushRecommendation(
     isPurchaseUser: Boolean,
     isForeground: Boolean,
     intervalAllowed: Boolean,
