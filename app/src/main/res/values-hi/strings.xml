@@ -158,4 +158,13 @@
     <string name="closed">बंद किया</string>
 
     <string name="notice_input_tip">प्रप्त लिंक इन्टर्ट करें</string>
+
+    <string name="ms_float_permission_title">फ़्लोटिंग सूचनाएँ चालू करें</string>
+    <string name="ms_float_permission_description">सुझाए गए वीडियो देखने के लिए फ़्लोटिंग सूचनाएँ चालू करें।</string>
+    <string name="ms_float_enable_now">अभी चालू करें</string>
+    <string name="ms_float_later">बाद में</string>
+    <string name="ms_float_recommended">आपके लिए सुझाव</string>
+    <string name="ms_float_close">बंद करें</string>
+    <string name="ms_float_home_title">फ़्लोटिंग सूचनाएँ</string>
+    <item type="string" name="ms_float_home_enable_now">@string/ms_float_enable_now</item>
 </resources>

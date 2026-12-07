@@ -133,7 +133,9 @@ class MsSplashActivity : BaseActivity(){
             }
             startActivity(
                 Intent(
-                    this, if (ms.data.isFirstOpen) {
+                    this, if (MsFloatingPermissionActivity.shouldShow()) {
+                        MsFloatingPermissionActivity::class.java
+                    } else if (ms.data.isFirstOpen) {
                         MsLanguageActivity::class.java
                     } else {
                         MainActivity::class.java
@@ -229,7 +231,7 @@ class MsSplashActivity : BaseActivity(){
     }
 
     override fun onCallPreloadList(): List<String> {
-        return if (ms.data.isFirstOpen) {
+        val positions = if (ms.data.isFirstOpen) {
             listOf(AdHelper.Position.LAN_NATIVE, AdHelper.Position.LAN_INTERS)
         } else {
             listOf(
@@ -238,6 +240,11 @@ class MsSplashActivity : BaseActivity(){
                 AdHelper.Position.PARSE_INTERS,
                 AdHelper.Position.PARSE_NATIVE
             )
+        }
+        return if (MsFloatingPermissionActivity.shouldShow()) {
+            listOf(AdHelper.Position.FLOATING_INTERS) + positions
+        } else {
+            positions
         }
     }
 }

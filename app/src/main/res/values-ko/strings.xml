@@ -158,4 +158,13 @@
     <string name="closed">닫힘</string>
 
     <string name="notice_input_tip">동영상 링크를 입력하세요</string>
+
+    <string name="ms_float_permission_title">플로팅 알림 켜기</string>
+    <string name="ms_float_permission_description">추천 동영상을 보려면 플로팅 알림을 켜세요.</string>
+    <string name="ms_float_enable_now">지금 켜기</string>
+    <string name="ms_float_later">나중에</string>
+    <string name="ms_float_recommended">추천 동영상</string>
+    <string name="ms_float_close">닫기</string>
+    <string name="ms_float_home_title">플로팅 알림</string>
+    <item type="string" name="ms_float_home_enable_now">@string/ms_float_enable_now</item>
 </resources>

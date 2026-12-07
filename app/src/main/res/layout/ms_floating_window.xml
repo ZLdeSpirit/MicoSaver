@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ms_float_card_background"
+    android:clipToOutline="true"
+    android:overScrollMode="never">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="20dp">
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="63dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginHorizontal="44dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/ms_float_recommended"
+                android:textColor="@color/white"
+                android:textSize="20sp" />
+            <ImageButton
+                android:id="@+id/closeButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|end"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/ms_float_close"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ms_float_close" />
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/coverAction"
+            android:layout_width="199dp"
+            android:layout_height="351dp"
+            android:background="@drawable/ms_float_cover_background"
+            android:clipToOutline="true"
+            android:contentDescription="@string/ms_play">
+            <ImageView
+                android:id="@+id/cover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ms_float_play" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginTop="15dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="3"
+            android:textColor="@color/ms_float_description_color"
+            android:textSize="16sp" />
+        <TextView
+            android:id="@+id/playButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/ms_btn_type_2"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minHeight="50dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="@string/ms_play"
+            android:textColor="@color/ms_c_031c30"
+            android:textSize="18sp" />
+    </LinearLayout>
+</ScrollView>

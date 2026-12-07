@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ms_float_guide_background"
+    android:overScrollMode="never">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="36dp">
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp">
+            <View
+                android:layout_width="50dp"
+                android:layout_height="7dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/ms_float_guide_handle" />
+            <ImageButton
+                android:id="@+id/closeButton"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ms_float_close"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ms_float_close" />
+        </FrameLayout>
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/ms_float_preview_background"
+            android:clipToOutline="true"
+            android:maxHeight="157dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ms_float_preview" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="48dp"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/ms_float_permission_description"
+            android:textColor="@color/ms_float_description_color"
+            android:textSize="16sp" />
+    </LinearLayout>
+</ScrollView>

@@ -158,4 +158,13 @@
     <string name="closed">Cerrado</string>
 
     <string name="notice_input_tip">Introduce el enlace del video aquí</string>
+
+    <string name="ms_float_permission_title">Activa las notificaciones flotantes</string>
+    <string name="ms_float_permission_description">Activa las notificaciones flotantes para descubrir videos recomendados.</string>
+    <string name="ms_float_enable_now">Activar ahora</string>
+    <string name="ms_float_later">Más tarde</string>
+    <string name="ms_float_recommended">Recomendado para ti</string>
+    <string name="ms_float_close">Cerrar</string>
+    <string name="ms_float_home_title">Notificaciones flotantes</string>
+    <item type="string" name="ms_float_home_enable_now">@string/ms_float_enable_now</item>
 </resources>

@@ -56,6 +56,7 @@ internal data class NoticeIntervalConfig(
     val defaultIntervalSeconds: Long = DEFAULT_NOTICE_INTERVAL_SECONDS,
     val installRange: NoticeInstallRange? = null,
     val installOther: NoticeInstallOther? = null,
+    val installEndTimeSeconds: Long = 0L,
 )
 
 internal data class NoticeInstallRange(

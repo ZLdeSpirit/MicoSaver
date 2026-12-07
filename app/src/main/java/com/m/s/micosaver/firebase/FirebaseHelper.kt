@@ -90,7 +90,7 @@ object FirebaseHelper {
                 )
                 put(
                     "ms_ad_pos_info_config",
-                    "WwogIHsKICAgICJtc19wb3MiOiAibXNfd2VsY29tZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbGFuX2ludGVycyIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbGFuX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfY2xvc2VfaW50ZXJzIiwKICAgICJtc19lbmFibGUiOiAxLAogICAgIm1zX3ByZV9sb2FkX2VuYWJsZSI6MQogIH0sCiAgewogICAgIm1zX3BvcyI6ICJtc19tYWluX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbWFpbl9pbnRlcnMiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfSwKICB7CiAgICAibXNfcG9zIjogIm1zX3BhcnNlX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfcGFyc2VfaW50ZXJzIiwKICAgICJtc19lbmFibGUiOiAwLAogICAgIm1zX3ByZV9sb2FkX2VuYWJsZSI6MAogIH0sCiAgewogICAgIm1zX3BvcyI6ICJtc19kb3dubG9hZF9pbnRlcnMiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfSwKICB7CiAgICAibXNfcG9zIjogIm1zX3NhdmVkX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfZWxzZV9uYXRpdmUiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfQpd"
+                    "WwogIHsKICAgICJtc19wb3MiOiAibXNfd2VsY29tZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbGFuX2ludGVycyIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbGFuX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfY2xvc2VfaW50ZXJzIiwKICAgICJtc19lbmFibGUiOiAxLAogICAgIm1zX3ByZV9sb2FkX2VuYWJsZSI6MQogIH0sCiAgewogICAgIm1zX3BvcyI6ICJtc19tYWluX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfbWFpbl9pbnRlcnMiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfSwKICB7CiAgICAibXNfcG9zIjogIm1zX3BhcnNlX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMCwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjAKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfcGFyc2VfaW50ZXJzIiwKICAgICJtc19lbmFibGUiOiAwLAogICAgIm1zX3ByZV9sb2FkX2VuYWJsZSI6MAogIH0sCiAgewogICAgIm1zX3BvcyI6ICJtc19kb3dubG9hZF9pbnRlcnMiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfSwKICB7CiAgICAibXNfcG9zIjogIm1zX3NhdmVkX25hdGl2ZSIsCiAgICAibXNfZW5hYmxlIjogMSwKICAgICJtc19wcmVfbG9hZF9lbmFibGUiOjEKICB9LAogIHsKICAgICJtc19wb3MiOiAibXNfZWxzZV9uYXRpdmUiLAogICAgIm1zX2VuYWJsZSI6IDEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjoxCiAgfSwKICB7CiAgICAibXNfcG9zIjogIm1zX2Zsb2F0aW5nX2ludGVycyIsCiAgICAibXNfZW5hYmxlIjogLTEsCiAgICAibXNfcHJlX2xvYWRfZW5hYmxlIjogLTEKICB9Cl0="
                 )
                 put("ms_fb_value_mul", 1.0)
                 put("ms_channel_max_time", 2 * DateUtils.DAY_IN_MILLIS)
@@ -122,6 +122,8 @@ object FirebaseHelper {
                     "ewoiYWRfc2hvd19jbGlja19pbnRlcnZhbCI6MTQ0MCwKImFkX21heF9zaG93X2NvdW50Ijo1MCwKImFkX21heF9jbGlja19jb3VudCI6MjAKfQ==")
                 put("circle_notice_config","ewoiY2lyY2xlX2NvdW50IjoxNSwKImludGVydmFsX3RpbWUiOjQKfQ==")
                 put("media_notice_switch", true)
+                put("float_window_config", "eyJ1bmxvY2siOnsiaW5zdGFsbF90aW1lIjowLCJpbnN0YWxsX2VuZF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjowLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwiaG9tZSI6eyJpbnN0YWxsX3RpbWUiOjAsImluc3RhbGxfZW5kX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH19")
+                put("floating_window_close_percent", 100L)
                 put(
                     "notice_interval_config",
                     "eyJmY21fcHVzaCI6eyJpbnN0YWxsX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH0sImZjbV9wZXJtYW5lbnQiOnsiaW5zdGFsbF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjozMDAsImluc3RhbGxfcmFuZ2UiOm51bGwsImluc3RhbGxfb3RoZXIiOm51bGx9LCJob21lIjp7Imluc3RhbGxfdGltZSI6MCwiZGVmYXVsdF9pbnRlcnZhbCI6MzAwLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwiYmFja2dyb3VuZCI6eyJpbnN0YWxsX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH0sInVubG9jayI6eyJpbnN0YWxsX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH0sInVzYl9jb25uZWN0ZWQiOnsiaW5zdGFsbF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjozMDAsImluc3RhbGxfcmFuZ2UiOm51bGwsImluc3RhbGxfb3RoZXIiOm51bGx9LCJhZF9jbGljayI6eyJpbnN0YWxsX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH0sInJlY2VudF9hcHBzIjp7Imluc3RhbGxfdGltZSI6MCwiZGVmYXVsdF9pbnRlcnZhbCI6MzAwLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwid2lmaV9jaGFuZ2VkIjp7Imluc3RhbGxfdGltZSI6MCwiZGVmYXVsdF9pbnRlcnZhbCI6MzAwLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwiYXBwX2luc3RhbGxlZCI6eyJpbnN0YWxsX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH0sImJvb3QiOnsiaW5zdGFsbF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjozMDAsImluc3RhbGxfcmFuZ2UiOm51bGwsImluc3RhbGxfb3RoZXIiOm51bGx9LCJmaWxlX2NoYW5nZWQiOnsiaW5zdGFsbF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjozMDAsImluc3RhbGxfcmFuZ2UiOm51bGwsImluc3RhbGxfb3RoZXIiOm51bGx9LCJzY3JlZW5zaG90Ijp7Imluc3RhbGxfdGltZSI6MCwiZGVmYXVsdF9pbnRlcnZhbCI6MzAwLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwicG93ZXJfY29ubmVjdGVkIjp7Imluc3RhbGxfdGltZSI6MCwiZGVmYXVsdF9pbnRlcnZhbCI6MzAwLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfX0=",
@@ -265,9 +267,19 @@ object FirebaseHelper {
          */
         fun getMediaNoticeSwitch(): Boolean = Firebase.remoteConfig.getBoolean("media_notice_switch")
 
-        internal fun getNoticeIntervalConfig(): Map<String, NoticeIntervalConfig>? {
+        internal fun getNoticeIntervalConfig(): Map<String, NoticeIntervalConfig>? =
+            readNoticeIntervalConfig("notice_interval_config", DEFAULT_NOTICE_INTERVAL_SECONDS)
+
+        internal fun getFloatingWindowConfig(): Map<String, NoticeIntervalConfig>? =
+            readNoticeIntervalConfig("float_window_config", 600L)
+
+        fun getFloatingWindowClosePercent(): Int =
+            (Firebase.remoteConfig.getString("floating_window_close_percent").trim().toIntOrNull() ?: 100)
+                .coerceIn(0, 100)
+
+        private fun readNoticeIntervalConfig(key: String, defaultInterval: Long): Map<String, NoticeIntervalConfig>? {
             return try {
-                val config = Firebase.remoteConfig.getString("notice_interval_config")
+                val config = Firebase.remoteConfig.getString(key)
                 val json = JSONObject(String(Base64.decode(config, Base64.NO_WRAP)))
                 buildMap {
                     json.keys().forEach { key ->
@@ -278,7 +290,7 @@ object FirebaseHelper {
                                 endTimeSeconds = it.optLong("end_time", 0L),
                                 intervalSeconds = it.optLong(
                                     "interval",
-                                    DEFAULT_NOTICE_INTERVAL_SECONDS,
+                                    defaultInterval,
                                 ),
                             )
                         }
@@ -287,7 +299,7 @@ object FirebaseHelper {
                                 timeSeconds = it.optLong("time", 0L),
                                 intervalSeconds = it.optLong(
                                     "interval",
-                                    DEFAULT_NOTICE_INTERVAL_SECONDS,
+                                    defaultInterval,
                                 ),
                             )
                         }
@@ -297,10 +309,11 @@ object FirebaseHelper {
                                 installTimeSeconds = scene.optLong("install_time", 0L),
                                 defaultIntervalSeconds = scene.optLong(
                                     "default_interval",
-                                    DEFAULT_NOTICE_INTERVAL_SECONDS,
+                                    defaultInterval,
                                 ),
                                 installRange = range,
                                 installOther = other,
+                                installEndTimeSeconds = scene.optLong("install_end_time", 0L),
                             ),
                         )
                     }

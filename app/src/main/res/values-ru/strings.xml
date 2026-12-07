@@ -158,4 +158,13 @@
     <string name="closed">Закрыто</string>
 
     <string name="notice_input_tip">Введите ссылку на видео здесь</string>
+
+    <string name="ms_float_permission_title">Включите плавающие уведомления</string>
+    <string name="ms_float_permission_description">Включите плавающие уведомления, чтобы получать рекомендации видео.</string>
+    <string name="ms_float_enable_now">Включить сейчас</string>
+    <string name="ms_float_later">Позже</string>
+    <string name="ms_float_recommended">Рекомендации для вас</string>
+    <string name="ms_float_close">Закрыть</string>
+    <string name="ms_float_home_title">Плавающие уведомления</string>
+    <item type="string" name="ms_float_home_enable_now">@string/ms_float_enable_now</item>
 </resources>
