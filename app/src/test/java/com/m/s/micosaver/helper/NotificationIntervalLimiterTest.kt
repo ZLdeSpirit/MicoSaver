@@ -9,23 +9,25 @@ class NotificationIntervalLimiterTest {
     @Test
     fun missingSceneUsesDefaultInterval() {
         assertEquals(
-            NoticeIntervalConfig(),
+            300L,
             resolveNoticeIntervalConfig(
-                mapOf("home" to NoticeIntervalConfig(defaultIntervalSeconds = 10L)),
-                "background",
-            ),
+                mapOf(NotificationIntervalLimiter.FCM_PUSH to NoticeIntervalConfig(defaultIntervalSeconds = 10L)),
+                SceneNotificationManager.Scene.FCM_PERMANENT.logName,
+            ).defaultIntervalSeconds,
         )
     }
 
     @Test
     fun eachSceneUsesItsOwnInterval() {
+        val permanentScene = SceneNotificationManager.Scene.FCM_PERMANENT.logName
+        val pushScene = NotificationIntervalLimiter.FCM_PUSH
         val config = mapOf(
-            "home" to NoticeIntervalConfig(defaultIntervalSeconds = 10L),
-            "background" to NoticeIntervalConfig(defaultIntervalSeconds = 20L),
+            pushScene to NoticeIntervalConfig(defaultIntervalSeconds = 10L),
+            "fcm_permanent" to NoticeIntervalConfig(defaultIntervalSeconds = 20L),
         )
 
-        assertEquals(10L, resolveNoticeIntervalConfig(config, "home").defaultIntervalSeconds)
-        assertEquals(20L, resolveNoticeIntervalConfig(config, "background").defaultIntervalSeconds)
+        assertEquals(10L, resolveNoticeIntervalConfig(config, pushScene).defaultIntervalSeconds)
+        assertEquals(20L, resolveNoticeIntervalConfig(config, permanentScene).defaultIntervalSeconds)
     }
 
     @Test

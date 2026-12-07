@@ -40,6 +40,7 @@ object SceneNotificationManager {
         FILE_CHANGED("file_changed"),
         SCREENSHOT("screenshot"),
         POWER_CONNECTED("power_connected"),
+        FCM_PERMANENT("fcm_permanent"),
     }
 
     private val backgroundClassifier = BackgroundSceneClassifier(SYSTEM_DIALOG_WINDOW)
@@ -160,6 +161,7 @@ object SceneNotificationManager {
     }
 
     private fun blockedReason(scene: Scene): String? {
+        if (LifecycleHelper.isForeground) return "app_foreground"
         if (!AppChannelHelper.isPro) return "non_purchase_user"
         if (AdFrequencyLimiter.isLimited()) return "ad_frequency_limited"
         val manager = ms.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
