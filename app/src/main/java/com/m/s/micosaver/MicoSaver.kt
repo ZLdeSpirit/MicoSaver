@@ -290,6 +290,12 @@ class MicoSaver : Application(){
                 data.edit(commit = true) { putBoolean("ms_is_first_open", value) }
             }
 
+        var floatingPermissionPromptCompleted: Boolean
+            get() = data.getBoolean("ms_floating_permission_prompt_completed", false)
+            set(value) {
+                data.edit(commit = true) { putBoolean("ms_floating_permission_prompt_completed", value) }
+            }
+
         var openAppTime: Long
             get() {
                 return data.getLong("ms_open_app_time", 0)

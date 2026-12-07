@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- 常驻通知栏需要权限 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -67,6 +68,14 @@
         <activity android:name=".ui.activity.MsLanguageActivity"
             android:exported="false"
             android:screenOrientation="behind"/>
+
+        <activity android:name=".ui.activity.MsFloatingPermissionActivity"
+            android:exported="false" android:launchMode="singleTop" />
+
+        <activity android:name=".ui.activity.MsFloatingSettingsGuideActivity"
+            android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.floating_guide"
+            android:theme="@style/MS_FloatingGuideTheme" />
 
         <activity android:name=".ui.activity.MsHowToUseActivity"
             android:exported="false"

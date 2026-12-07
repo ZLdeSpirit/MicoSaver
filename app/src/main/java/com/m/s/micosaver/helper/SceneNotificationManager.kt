@@ -65,7 +65,9 @@ object SceneNotificationManager {
                 else -> BACKGROUND_DELAY
             }
             val startTime = markedAt ?: backgroundTime
-            schedule(scene, (totalDelay - (now - startTime)).coerceAtLeast(0L))
+            val remainingDelay = (totalDelay - (now - startTime)).coerceAtLeast(0L)
+            if (scene == Scene.HOME) FloatingWindowManager.onSceneTriggered(scene, remainingDelay)
+            schedule(scene, remainingDelay)
         }
     }
 
@@ -101,7 +103,10 @@ object SceneNotificationManager {
                                 )
                             }
                         }
-                        Intent.ACTION_USER_PRESENT -> schedule(Scene.UNLOCK)
+                        Intent.ACTION_USER_PRESENT -> {
+                            FloatingWindowManager.onSceneTriggered(Scene.UNLOCK)
+                            schedule(Scene.UNLOCK)
+                        }
                         Intent.ACTION_POWER_CONNECTED -> schedule(Scene.POWER_CONNECTED)
                         "android.hardware.usb.action.USB_STATE" -> {
                             val connected = intent.getBooleanExtra("connected", false)

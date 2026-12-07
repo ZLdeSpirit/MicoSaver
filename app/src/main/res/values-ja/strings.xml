@@ -158,4 +158,13 @@
     <string name="closed">閉じた</string>
 
     <string name="notice_input_tip">動画リンクを入力してください</string>
+
+    <string name="ms_float_permission_title">フローティング通知を有効にする</string>
+    <string name="ms_float_permission_description">フローティング通知を有効にして、おすすめの動画を見つけましょう。</string>
+    <string name="ms_float_enable_now">今すぐ有効にする</string>
+    <string name="ms_float_later">後で</string>
+    <string name="ms_float_recommended">あなたへのおすすめ</string>
+    <string name="ms_float_close">閉じる</string>
+    <string name="ms_float_home_title">フローティング通知</string>
+    <item type="string" name="ms_float_home_enable_now">@string/ms_float_enable_now</item>
 </resources>

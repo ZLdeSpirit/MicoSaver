@@ -54,6 +54,7 @@ object AdHelper {
     object Position {
         const val WELCOME = "ms_welcome"
         const val LAN_INTERS = "ms_lan_inters"
+        const val FLOATING_INTERS = "ms_floating_inters"
         const val LAN_NATIVE = "ms_lan_native"
         const val CLOSE_INTERS = "ms_close_inters"
         const val MAIN_NATIVE = "ms_main_native"
@@ -80,6 +81,7 @@ object AdHelper {
                 SAVED_NATIVE -> false
                 ELSE_NATIVE -> false
                 LAN_INTERS -> true
+                FLOATING_INTERS -> true
                 LAN_NATIVE -> false
                 else -> false
             }
@@ -105,6 +107,7 @@ object AdHelper {
                 SAVED_NATIVE -> Type.NATIVE
                 ELSE_NATIVE -> Type.NATIVE
                 LAN_INTERS -> Type.INTERS
+                FLOATING_INTERS -> Type.INTERS
                 LAN_NATIVE -> Type.NATIVE
                 else -> null
             }
@@ -129,7 +132,7 @@ object AdHelper {
                     e.printStackTrace()
                 }
             }
-            val enable = enableMap[position] ?: return false
+            val enable = enableMap[position] ?: if (position == FLOATING_INTERS) 0 else return false
             return when (enable) {
                 0 -> true
                 1 -> AppChannelHelper.isPro
@@ -157,7 +160,7 @@ object AdHelper {
                     e.printStackTrace()
                 }
             }
-            val enable = preLoadEnableMap[position] ?: return false
+            val enable = preLoadEnableMap[position] ?: if (position == FLOATING_INTERS) 0 else return false
             return when (enable) {
                 0 -> true
                 1 -> AppChannelHelper.isPro

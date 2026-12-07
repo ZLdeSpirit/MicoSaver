@@ -164,4 +164,13 @@
     <string name="closed">Closed</string>
 
     <string name="notice_input_tip">Enter Video Link Here</string>
+
+    <string name="ms_float_permission_title">Enable Floating Notification</string>
+    <string name="ms_float_permission_description">Enable floating notifications to discover recommended videos.</string>
+    <string name="ms_float_enable_now">Enable Now</string>
+    <string name="ms_float_later">Later</string>
+    <string name="ms_float_recommended">Recommended for You</string>
+    <string name="ms_float_close">Close</string>
+    <string name="ms_float_home_title">Floating Notification</string>
+    <string name="ms_float_home_enable_now">Enable now</string>
 </resources>

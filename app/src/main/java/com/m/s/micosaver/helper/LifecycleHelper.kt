@@ -9,6 +9,8 @@ import com.m.s.micosaver.channel.AppChannelHelper
 import com.m.s.micosaver.db.info.SavingVideoInfo
 import com.m.s.micosaver.firebase.FirebaseHelper
 import com.m.s.micosaver.ms
+import com.m.s.micosaver.ui.activity.MsFloatingPermissionActivity
+import com.m.s.micosaver.ui.activity.MsFloatingSettingsGuideActivity
 import com.m.s.micosaver.ui.activity.MsSplashActivity
 import com.m.s.micosaver.ui.base.BaseActivity
 import com.m.s.micosaver.ui.dialog.DownloadFinishDialog
@@ -22,6 +24,7 @@ object LifecycleHelper {
     private var visibilityCount = 0
 
     fun startHotOpen(activity: Activity) {
+        if (activity is MsFloatingPermissionActivity || activity is MsFloatingSettingsGuideActivity) return
         if (!isHotOpenEnable(activity)) return
         activity.startActivity(Intent(activity, MsSplashActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -61,6 +64,7 @@ object LifecycleHelper {
 
         override fun onActivityStarted(activity: Activity) {
             if (visibilityCount++ == 0) {
+                FloatingWindowManager.onAppForegrounded()
                 startHotOpen(activity)
             }
         }
