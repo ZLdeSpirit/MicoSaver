@@ -90,7 +90,7 @@ object ConditionalPollingManager {
         )
     }
 
-    internal suspend fun execute(source: String) {
+    internal suspend fun execute(source: String, triggeredAt: Long = System.currentTimeMillis()) {
         Log.i(TAG, "source=$source execute=true")
         if (directFcmGate.isActive) {
             Log.i(TAG, "source=$source sent=false reason=direct_fcm_in_progress")
@@ -104,6 +104,8 @@ object ConditionalPollingManager {
         val sent = RecommendationNotificationSender.send(
             logType = NotificationIntervalLimiter.FCM_PUSH,
             intervalScene = NotificationIntervalLimiter.FCM_PUSH,
+            triggeredAt = triggeredAt,
+            splashIntervalSource = source,
             finalCheck = {
                 !directFcmGate.isActive && FcmNotificationConditions.blockedReason() == null
             },
@@ -111,9 +113,9 @@ object ConditionalPollingManager {
         Log.i(TAG, "source=$source sent=$sent")
     }
 
-    internal suspend fun onAlarmTriggered(source: String) {
+    internal suspend fun onAlarmTriggered(source: String, triggeredAt: Long) {
         scheduleAlarm(source, replaceExisting = true)
-        execute(source)
+        execute(source, triggeredAt)
     }
 
     internal fun enqueueNextWorkChain() {
@@ -203,11 +205,12 @@ object ConditionalPollingManager {
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {
                     if (intent?.action == Intent.ACTION_TIME_TICK) {
-                        if (!minuteTickGate.shouldRun(System.currentTimeMillis())) {
+                        val triggeredAt = System.currentTimeMillis()
+                        if (!minuteTickGate.shouldRun(triggeredAt)) {
                             Log.i(TAG, "source=$SOURCE_TIME_TICK execute=false reason=duplicate_minute")
                             return
                         }
-                        scope.launch { execute(SOURCE_TIME_TICK) }
+                        scope.launch { execute(SOURCE_TIME_TICK, triggeredAt) }
                     }
                 }
             },

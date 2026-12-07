@@ -24,6 +24,7 @@ import com.m.s.micosaver.databinding.MsLayoutNativeBuyAdBinding
 import com.m.s.micosaver.databinding.MsLayoutNativeNormalAdBinding
 import com.m.s.micosaver.firebase.FirebaseHelper
 import com.m.s.micosaver.helper.SceneNotificationManager
+import com.m.s.micosaver.helper.SplashAdNotificationGate
 import com.m.s.micosaver.ms
 import com.m.s.micosaver.ui.base.BaseActivity
 import com.m.s.micosaver.utils.Logger
@@ -40,6 +41,7 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
     private var showPosition: String? = null
     private var showAdValue: AdValue? = null
     private var hasCountedClick = false
+    private var splashAdShown = false
 
     fun show(showConfig: ShowConfig) {
         if (!showConfig.canShowAfterFrequencyLimit && AdFrequencyLimiter.isLimited()) {
@@ -83,6 +85,7 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
         }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
+                recordSplashAdEvent("closed")
                 super.onAdDismissedFullScreenContent()
                 Logger.logDebugI("AdManager", "show: close ad pos: ${showConfig.position}")
                 showConfig.close?.invoke()
@@ -100,6 +103,7 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
             }
 
             override fun onAdShowedFullScreenContent() {
+                onFullScreenAdShown()
                 super.onAdShowedFullScreenContent()
                 showAdSuccess()
             }
@@ -123,6 +127,7 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
         }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
+                recordSplashAdEvent("closed")
                 super.onAdDismissedFullScreenContent()
                 Logger.logDebugI("AdManager", "show: close ad pos: ${showConfig.position}")
                 showConfig.close?.invoke()
@@ -140,6 +145,7 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
             }
 
             override fun onAdShowedFullScreenContent() {
+                onFullScreenAdShown()
                 super.onAdShowedFullScreenContent()
                 showAdSuccess()
             }
@@ -174,8 +180,10 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
     }
 
     fun clickAd() {
+        val clickedAt = System.currentTimeMillis()
+        recordSplashAdEvent("clicked", clickedAt)
         Logger.logDebugI("AdManager", "click ad pos: $showPosition")
-        SceneNotificationManager.schedule(SceneNotificationManager.Scene.AD_CLICK, 60_000L)
+        SceneNotificationManager.schedule(SceneNotificationManager.Scene.AD_CLICK, 60_000L, clickedAt)
         showAdValue?.let {
             AdHelper.uploadClickAdValue(it)
         }
@@ -187,6 +195,16 @@ class MsAd(val adId: AdHelper.AdId, val ad: Any, val loadAdType: String) {
             AdFrequencyLimiter.recordClick()
         }
         adClickCountEvent()
+    }
+
+    private fun onFullScreenAdShown() {
+        if (showPosition != AdHelper.Position.WELCOME) return
+        splashAdShown = true
+        recordSplashAdEvent("shown")
+    }
+
+    private fun recordSplashAdEvent(event: String, occurredAt: Long = System.currentTimeMillis()) {
+        if (splashAdShown) SplashAdNotificationGate.record(event, occurredAt)
     }
 
     fun adClickCountEvent(){

@@ -22,8 +22,11 @@ object RecommendationNotificationSender {
     suspend fun send(
         logType: String,
         intervalScene: String,
+        triggeredAt: Long,
+        splashIntervalSource: String = logType,
         finalCheck: () -> Boolean,
     ): Boolean {
+        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) return false
         val recommend = getRecommendations().randomOrNull()
         if (recommend == null) {
             Log.i(TAG, "type=$logType sent=false reason=no_recommendation")
@@ -35,7 +38,7 @@ object RecommendationNotificationSender {
                 Log.i(TAG, "type=$logType sent=false reason=final_condition")
                 return@withContext false
             }
-            val sent = sendRecommendation(recommend, image, logType)
+            val sent = sendRecommendation(recommend, image, logType, triggeredAt, splashIntervalSource)
             Log.i(TAG, "type=$logType sent=$sent")
             if (sent) {
                 NotificationIntervalLimiter.recordSent(intervalScene)
@@ -58,6 +61,8 @@ object RecommendationNotificationSender {
         recommend: RecommendBean,
         image: Bitmap?,
         logType: String,
+        triggeredAt: Long,
+        splashIntervalSource: String,
     ): Boolean {
         val msgId = SendMsgHelper.getMsgId()
         val intent = SendMsgHelper.createMsgIntent(msgId).apply {
@@ -73,7 +78,9 @@ object RecommendationNotificationSender {
             title,
             ms.getString(R.string.ms_view),
             intent,
-            logType,
+            source = logType,
+            triggeredAt = triggeredAt,
+            splashIntervalSource = splashIntervalSource,
         )
     }
 

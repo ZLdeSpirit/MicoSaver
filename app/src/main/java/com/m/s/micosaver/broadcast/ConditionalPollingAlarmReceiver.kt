@@ -15,10 +15,11 @@ class ConditionalPollingAlarmReceiver : BroadcastReceiver() {
         ) {
             return
         }
+        val triggeredAt = System.currentTimeMillis()
         val pendingResult = goAsync()
         scope.launch {
             try {
-                ConditionalPollingManager.onAlarmTriggered(source)
+                ConditionalPollingManager.onAlarmTriggered(source, triggeredAt)
             } finally {
                 pendingResult.finish()
             }

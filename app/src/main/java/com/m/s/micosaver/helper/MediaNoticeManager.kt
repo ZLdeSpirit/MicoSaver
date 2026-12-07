@@ -61,6 +61,8 @@ internal object MediaNoticeManager {
         contentIntent: Intent,
         ordinaryConfig: CircleNoticeConfig,
         source: String,
+        triggeredAt: Long,
+        splashIntervalSource: String,
     ): Boolean {
         ensureChannel()
         val now = SystemClock.elapsedRealtime()
@@ -96,6 +98,9 @@ internal object MediaNoticeManager {
                         val updateSent = withContext(Dispatchers.Main) {
                             if (!canSendMediaNotice()) {
                                 cancelActiveIfExists("condition_changed")
+                                return@withContext false
+                            }
+                            if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) {
                                 return@withContext false
                             }
                             task.current = current

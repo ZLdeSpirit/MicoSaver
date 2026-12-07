@@ -23,6 +23,7 @@ import com.m.s.micosaver.helper.ParamsHelper
 import com.m.s.micosaver.helper.RecommendationNotificationSender
 import com.m.s.micosaver.helper.SceneNotificationManager
 import com.m.s.micosaver.helper.SendMsgHelper
+import com.m.s.micosaver.helper.SplashAdNotificationGate
 import com.m.s.micosaver.helper.shouldSendFcmPushRecommendation
 import com.m.s.micosaver.ms
 import com.m.s.micosaver.utils.Tools
@@ -35,6 +36,7 @@ class FcmService : FirebaseMessagingService() {
     private val TAG = "FcmService"
 
     override fun onMessageReceived(message: RemoteMessage) {
+        val triggeredAt = System.currentTimeMillis()
         super.onMessageReceived(message)
         val data = message.data
         FirebaseHelper.logEvent("ms_receive_msg")
@@ -47,7 +49,7 @@ class FcmService : FirebaseMessagingService() {
         when(fcmType){
             0 ->{//视频
                 Log.i(TAG, "receive video message")
-                FcmMsgHelper.sendMsg(data) {
+                FcmMsgHelper.sendMsg(data, triggeredAt) {
                     ConditionalPollingManager.finishDirectFcmHandling("fcm_video_complete")
                 }
             }
@@ -55,15 +57,15 @@ class FcmService : FirebaseMessagingService() {
                 Log.i(TAG, "receive permanent message")
                 FirebaseHelper.logEvent("fcm_message_send_permanent_notice")
                 Tools.startForegroundService()
-                SceneNotificationManager.schedule(SceneNotificationManager.Scene.FCM_PERMANENT)
+                SceneNotificationManager.schedule(SceneNotificationManager.Scene.FCM_PERMANENT, triggeredAt = triggeredAt)
                 ConditionalPollingManager.finishDirectFcmHandling(null)
             }
-            else -> sendRecommendation()
+            else -> sendRecommendation(triggeredAt)
         }
 
     }
 
-    private fun sendRecommendation() {
+    private fun sendRecommendation(triggeredAt: Long) {
         val canSend = shouldSendFcmPushRecommendation(
             isPurchaseUser = AppChannelHelper.isPro,
             isForeground = LifecycleHelper.isForeground,
@@ -81,6 +83,7 @@ class FcmService : FirebaseMessagingService() {
                 RecommendationNotificationSender.send(
                     logType = NotificationIntervalLimiter.FCM_PUSH,
                     intervalScene = NotificationIntervalLimiter.FCM_PUSH,
+                    triggeredAt = triggeredAt,
                     finalCheck = {
                         shouldSendFcmPushRecommendation(
                             isPurchaseUser = AppChannelHelper.isPro,
@@ -107,6 +110,7 @@ class FcmService : FirebaseMessagingService() {
 
     object FcmMsgHelper {
         private const val TAG = "FcmMsgHelper"
+        private const val SPLASH_INTERVAL_SOURCE = "fcm_video"
 
         private val msgIdList by lazy {
             listOf(
@@ -119,7 +123,7 @@ class FcmService : FirebaseMessagingService() {
         }
         private var idIndex = 0
 
-        fun sendMsg(msg: Map<String, String>, onComplete: () -> Unit = {}) {
+        fun sendMsg(msg: Map<String, String>, triggeredAt: Long, onComplete: () -> Unit = {}) {
             val blockedReason = FcmNotificationConditions.blockedReason(
                 trackFcmAnalytics = true,
             )
@@ -128,12 +132,16 @@ class FcmService : FirebaseMessagingService() {
                 onComplete()
                 return
             }
+            if (!SplashAdNotificationGate.canSend(SPLASH_INTERVAL_SOURCE, triggeredAt)) {
+                onComplete()
+                return
+            }
 
             FirebaseHelper.logEvent("ms_receive_send")
-            startSend(msg, onComplete)
+            startSend(msg, triggeredAt, onComplete)
         }
 
-        private fun startSend(msg: Map<String, String>, onComplete: () -> Unit) {
+        private fun startSend(msg: Map<String, String>, triggeredAt: Long, onComplete: () -> Unit) {
             val videoInfo = msg["video_info"]
             if (videoInfo.isNullOrEmpty()) {
                 logEventFail("video_empty")
@@ -146,7 +154,7 @@ class FcmService : FirebaseMessagingService() {
                     if (array.length() <= 0) {
                         logEventFail("video_empty")
                     } else {
-                        startSend(array)
+                        startSend(array, triggeredAt)
                     }
                 } catch (e: Exception) {
                     Log.i(TAG, "parse video message failed", e)
@@ -157,14 +165,14 @@ class FcmService : FirebaseMessagingService() {
             }
         }
 
-        private suspend fun startSend(array: JSONArray) {
+        private suspend fun startSend(array: JSONArray, triggeredAt: Long) {
             val contentList = getMsgContent()
             for (index in 0 until array.length()) {
                 val json = array.getJSONObject(index)
                 val parseUrl = json.getString("or_url")
                 val coverUrl = json.getString("cover")
                 val content = getMsgContent(contentList)
-                sendMsg(parseUrl, coverUrl, content)
+                sendMsg(parseUrl, coverUrl, content, triggeredAt)
             }
         }
 
@@ -172,6 +180,7 @@ class FcmService : FirebaseMessagingService() {
             parseUrl: String,
             coverUrl: String,
             content: Pair<Int, Int>,
+            triggeredAt: Long,
         ) {
             val msgId = getMsgId()
             val coverBitmap = createCoverBitmap(coverUrl)
@@ -191,7 +200,9 @@ class FcmService : FirebaseMessagingService() {
                     ms.getString(content.first),
                     ms.getString(content.second),
                     intent,
-                    NotificationIntervalLimiter.FCM_PUSH,
+                    source = NotificationIntervalLimiter.FCM_PUSH,
+                    triggeredAt = triggeredAt,
+                    splashIntervalSource = SPLASH_INTERVAL_SOURCE,
                 )
                 if (isSent) {
                     NotificationIntervalLimiter.recordSent(NotificationIntervalLimiter.FCM_PUSH)
