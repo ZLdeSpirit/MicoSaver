@@ -23,6 +23,14 @@ object NotificationIntervalLimiter {
             )
             return false
         }
+        if (!isNoticeInstallEndTimeAllowed(config, installedSeconds)) {
+            Log.i(
+                TAG,
+                "scene=$scene allowed=false reason=install_end_time " +
+                    "installedSeconds=$installedSeconds installEndTime=${config.installEndTimeSeconds}",
+            )
+            return false
+        }
         val intervalSeconds = resolveNoticeIntervalSeconds(
             config,
             installedSeconds,
@@ -79,6 +87,11 @@ internal fun isNoticeInstallTimeAllowed(
     config: NoticeIntervalConfig,
     installedSeconds: Long,
 ): Boolean = config.installTimeSeconds <= 0L || installedSeconds > config.installTimeSeconds
+
+internal fun isNoticeInstallEndTimeAllowed(
+    config: NoticeIntervalConfig,
+    installedSeconds: Long,
+): Boolean = config.installEndTimeSeconds <= 0L || installedSeconds <= config.installEndTimeSeconds
 
 internal fun resolveNoticeIntervalSeconds(
     config: NoticeIntervalConfig,
