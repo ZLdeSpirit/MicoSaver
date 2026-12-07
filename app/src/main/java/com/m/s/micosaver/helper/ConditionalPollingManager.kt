@@ -73,10 +73,10 @@ object ConditionalPollingManager {
         Log.i(TAG, "direct fcm begin count=$count")
     }
 
-    fun finishDirectFcmHandling(trigger: String) {
-        val count = directFcmGate.finish()
+    fun finishDirectFcmHandling(pollTrigger: String?) {
+        val (count, pendingTrigger) = directFcmGate.finish(pollTrigger)
         Log.i(TAG, "direct fcm finish count=$count")
-        if (count == 0) enqueueImmediate(trigger)
+        pendingTrigger?.let(::enqueueImmediate)
     }
 
     fun enqueueImmediate(trigger: String) {
@@ -247,6 +247,7 @@ internal class MinuteTickGate {
 
 internal class DirectFcmGate {
     private var activeCount = 0
+    private var pendingPollTrigger: String? = null
 
     val isActive: Boolean
         @Synchronized get() = activeCount > 0
@@ -258,9 +259,13 @@ internal class DirectFcmGate {
     }
 
     @Synchronized
-    fun finish(): Int {
+    fun finish(pollTrigger: String?): Pair<Int, String?> {
+        pendingPollTrigger = pollTrigger ?: pendingPollTrigger
         activeCount = (activeCount - 1).coerceAtLeast(0)
-        return activeCount
+        if (activeCount > 0) return activeCount to null
+        val trigger = pendingPollTrigger
+        pendingPollTrigger = null
+        return activeCount to trigger
     }
 }
 

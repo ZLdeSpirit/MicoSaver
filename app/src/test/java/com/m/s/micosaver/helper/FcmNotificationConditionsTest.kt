@@ -1,5 +1,6 @@
 package com.m.s.micosaver.helper
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,9 +22,18 @@ class FcmNotificationConditionsTest {
         assertTrue(gate.begin() == 1)
         assertTrue(gate.begin() == 2)
         assertTrue(gate.isActive)
-        assertTrue(gate.finish() == 1)
+        assertEquals(1 to null, gate.finish("fcm_video_complete"))
         assertTrue(gate.isActive)
-        assertTrue(gate.finish() == 0)
+        assertEquals(0 to "fcm_video_complete", gate.finish(null))
+        assertFalse(gate.isActive)
+    }
+
+    @Test
+    fun standaloneRecommendationDoesNotEnqueuePolling() {
+        val gate = DirectFcmGate()
+
+        gate.begin()
+        assertEquals(0 to null, gate.finish(null))
         assertFalse(gate.isActive)
     }
 
