@@ -1,14 +1,9 @@
 package com.m.s.micosaver.services
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.Base64
 import android.util.Log
-import androidx.core.graphics.createBitmap
-import com.bumptech.glide.Glide
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.m.s.micosaver.R
@@ -19,17 +14,13 @@ import com.m.s.micosaver.helper.ConditionalPollingManager
 import com.m.s.micosaver.helper.FcmNotificationConditions
 import com.m.s.micosaver.helper.LifecycleHelper
 import com.m.s.micosaver.helper.NotificationIntervalLimiter
-import com.m.s.micosaver.helper.ParamsHelper
 import com.m.s.micosaver.helper.RecommendationNotificationSender
 import com.m.s.micosaver.helper.SceneNotificationManager
-import com.m.s.micosaver.helper.SendMsgHelper
 import com.m.s.micosaver.helper.SplashAdNotificationGate
 import com.m.s.micosaver.helper.shouldSendFcmPushRecommendation
 import com.m.s.micosaver.ms
 import com.m.s.micosaver.utils.Tools
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
 class FcmService : FirebaseMessagingService() {
@@ -49,8 +40,8 @@ class FcmService : FirebaseMessagingService() {
         when(fcmType){
             0 ->{//视频
                 Log.i(TAG, "receive video message")
-                FcmMsgHelper.sendMsg(data, triggeredAt) {
-                    ConditionalPollingManager.finishDirectFcmHandling("fcm_video_complete")
+                FcmMsgHelper.sendMsg(data, triggeredAt) { queued ->
+                    ConditionalPollingManager.finishDirectFcmHandling(if (queued) null else "fcm_video_complete")
                 }
             }
             1 ->{
@@ -80,7 +71,7 @@ class FcmService : FirebaseMessagingService() {
         }
         scope.launch {
             try {
-                RecommendationNotificationSender.send(
+                RecommendationNotificationSender.enqueueRecommendation(
                     logType = NotificationIntervalLimiter.FCM_PUSH,
                     intervalScene = NotificationIntervalLimiter.FCM_PUSH,
                     triggeredAt = triggeredAt,
@@ -112,28 +103,17 @@ class FcmService : FirebaseMessagingService() {
         private const val TAG = "FcmMsgHelper"
         private const val SPLASH_INTERVAL_SOURCE = "fcm_video"
 
-        private val msgIdList by lazy {
-            listOf(
-                SendMsgHelper.getMsgId(),
-                SendMsgHelper.getMsgId(),
-                SendMsgHelper.getMsgId(),
-                SendMsgHelper.getMsgId(),
-                SendMsgHelper.getMsgId()
-            )
-        }
-        private var idIndex = 0
-
-        fun sendMsg(msg: Map<String, String>, triggeredAt: Long, onComplete: () -> Unit = {}) {
+        fun sendMsg(msg: Map<String, String>, triggeredAt: Long, onComplete: (queued: Boolean) -> Unit) {
             val blockedReason = FcmNotificationConditions.blockedReason(
                 trackFcmAnalytics = true,
             )
             if (blockedReason != null) {
                 Log.i(TAG, "drop video notification: $blockedReason")
-                onComplete()
+                onComplete(false)
                 return
             }
             if (!SplashAdNotificationGate.canSend(SPLASH_INTERVAL_SOURCE, triggeredAt)) {
-                onComplete()
+                onComplete(false)
                 return
             }
 
@@ -141,98 +121,53 @@ class FcmService : FirebaseMessagingService() {
             startSend(msg, triggeredAt, onComplete)
         }
 
-        private fun startSend(msg: Map<String, String>, triggeredAt: Long, onComplete: () -> Unit) {
+        private fun startSend(msg: Map<String, String>, triggeredAt: Long, onComplete: (Boolean) -> Unit) {
             val videoInfo = msg["video_info"]
             if (videoInfo.isNullOrEmpty()) {
                 logEventFail("video_empty")
-                onComplete()
+                onComplete(false)
                 return
             }
             scope.launch {
+                var queued = false
                 try {
                     val array = JSONArray(String(Base64.decode(videoInfo, Base64.NO_WRAP)))
                     if (array.length() <= 0) {
                         logEventFail("video_empty")
                     } else {
-                        startSend(array, triggeredAt)
+                        val contentList = getMsgContent()
+                        for (index in 0 until array.length()) {
+                            val json = array.getJSONObject(index)
+                            val accepted = enqueueVideo(
+                                json.getString("or_url"), json.getString("cover"),
+                                getMsgContent(contentList), triggeredAt,
+                            )
+                            queued = queued || accepted
+                        }
                     }
                 } catch (e: Exception) {
                     Log.i(TAG, "parse video message failed", e)
                     logEventFail(e.message)
                 } finally {
-                    onComplete()
+                    onComplete(queued)
                 }
             }
         }
 
-        private suspend fun startSend(array: JSONArray, triggeredAt: Long) {
-            val contentList = getMsgContent()
-            for (index in 0 until array.length()) {
-                val json = array.getJSONObject(index)
-                val parseUrl = json.getString("or_url")
-                val coverUrl = json.getString("cover")
-                val content = getMsgContent(contentList)
-                sendMsg(parseUrl, coverUrl, content, triggeredAt)
-            }
-        }
-
-        private suspend fun sendMsg(
+        private suspend fun enqueueVideo(
             parseUrl: String,
             coverUrl: String,
             content: Pair<Int, Int>,
             triggeredAt: Long,
-        ) {
-            val msgId = getMsgId()
-            val coverBitmap = createCoverBitmap(coverUrl)
-            withContext(Dispatchers.Main) {
-                val blockedReason = FcmNotificationConditions.blockedReason()
-                if (blockedReason != null) {
-                    Log.i(TAG, "drop video notification before send: $blockedReason")
-                    return@withContext
-                }
-                val intent = SendMsgHelper.createMsgIntent(msgId).apply {
-                    putExtra(ParamsHelper.KEY_ENTER_TYPE, ParamsHelper.EnterType.PARSE.type)
-                    putExtra(ParamsHelper.KEY_PARSE_URL, parseUrl)
-                }
-                val isSent = SendMsgHelper.sendRecommendMsg(
-                    msgId,
-                    coverBitmap,
-                    ms.getString(content.first),
-                    ms.getString(content.second),
-                    intent,
-                    source = NotificationIntervalLimiter.FCM_PUSH,
-                    triggeredAt = triggeredAt,
-                    splashIntervalSource = SPLASH_INTERVAL_SOURCE,
-                )
-                if (isSent) {
-                    NotificationIntervalLimiter.recordSent(NotificationIntervalLimiter.FCM_PUSH)
-                    FirebaseHelper.logEvent("ms_send_msg_suc", Bundle().apply {
-                        putString("type", ParamsHelper.EnterType.PARSE.type)
-                    })
-                } else {
-                    logEventFail("notify_failed")
-                }
-            }
-        }
-
-        private fun createCoverBitmap(coverUrl: String): Bitmap? {
-            var resultBitmap: Bitmap? = null
-            try {
-                val drawable =
-                    Glide.with(ms).asDrawable().load(coverUrl).submit().get() ?: return null
-                if (drawable is BitmapDrawable) {
-                    resultBitmap = drawable.bitmap
-                } else {
-                    resultBitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
-                    val canvas = Canvas(resultBitmap)
-                    drawable.setBounds(0, 0, canvas.width, canvas.height)
-                    drawable.draw(canvas)
-                }
-            } catch (e: java.lang.Exception) {
-                e.printStackTrace()
-            }
-            return resultBitmap
-        }
+        ): Boolean = RecommendationNotificationSender.enqueueVideo(
+            parseUrl = parseUrl,
+            coverUrl = coverUrl,
+            title = ms.getString(content.first),
+            action = ms.getString(content.second),
+            triggeredAt = triggeredAt,
+            finalCheck = { FcmNotificationConditions.blockedReason() == null },
+            onPostFailed = { logEventFail("notify_failed") },
+        )
 
         private fun getMsgContent(list: List<Pair<Int, Int>>): Pair<Int, Int> {
             val index = ms.data.msgContentIndex % list.size
@@ -270,12 +205,6 @@ class FcmService : FirebaseMessagingService() {
                 ms.data.currentProKey = "ms_key_pp"
                 FirebaseHelper.setEventPro()
                 FirebaseHelper.logEvent("ms_pp_time")
-            }
-        }
-
-        private fun getMsgId(): Int {
-            return msgIdList[idIndex].also {
-                idIndex = (idIndex + 1) % msgIdList.size
             }
         }
 

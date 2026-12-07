@@ -5,6 +5,7 @@ object ParamsHelper {
     const val KEY_VIDEO_PATH = "ms_video_path"
     const val KEY_PARSE_URL = "ms_parse_url"
     const val KEY_MSG_ID = "ms_msg_id"
+    const val KEY_NOTICE_DELIVERY_TOKEN = "ms_notice_delivery_token"
     const val KEY_PARSE_DESC = "ms_parse_desc"
     const val KEY_IS_LIKE = "ms_is_like"
     const val KEY_FLOATING_SCENE = "ms_floating_scene"

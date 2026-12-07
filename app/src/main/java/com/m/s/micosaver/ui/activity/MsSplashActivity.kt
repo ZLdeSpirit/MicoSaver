@@ -185,7 +185,9 @@ class MsSplashActivity : BaseActivity(){
     private fun removeMsg(msgId: Int) {
         if (msgId <= 0) return
         try {
-            SendMsgHelper.cancelCircleNotice(msgId, "clicked")
+            SendMsgHelper.cancelCircleNotice(
+                msgId, "clicked", intent.getStringExtra(ParamsHelper.KEY_NOTICE_DELIVERY_TOKEN),
+            )
         } catch (e: Exception) {
             e.printStackTrace()
         }
