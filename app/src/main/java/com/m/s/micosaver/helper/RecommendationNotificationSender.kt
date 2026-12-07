@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.core.graphics.createBitmap
 import com.bumptech.glide.Glide
-import com.m.s.micosaver.R
 import com.m.s.micosaver.db.info.RecommendBean
 import com.m.s.micosaver.firebase.FirebaseHelper
 import com.m.s.micosaver.ms
@@ -27,19 +26,13 @@ object RecommendationNotificationSender {
         finalCheck: () -> Boolean,
     ): Boolean = enqueue(logType, intervalScene, triggeredAt, splashIntervalSource, finalCheck) {
         getRecommendations().randomOrNull()?.let { recommend ->
-            NoticeContent(
-                recommend.url, recommend.cover,
-                recommend.desc.ifBlank { recommend.authorName.ifBlank { ms.getString(R.string.ms_app_name) } },
-                ms.getString(R.string.ms_view),
-            )
+            NoticeContent(recommend.url, recommend.cover)
         }
     }
 
     suspend fun enqueueVideo(
         parseUrl: String,
         coverUrl: String,
-        title: String,
-        action: String,
         triggeredAt: Long,
         finalCheck: () -> Boolean,
         onPostFailed: () -> Unit,
@@ -52,7 +45,7 @@ object RecommendationNotificationSender {
         analyticsType = ParamsHelper.EnterType.PARSE.type,
         onPostFailed = onPostFailed,
     ) {
-        NoticeContent(parseUrl, coverUrl, title, action)
+        NoticeContent(parseUrl, coverUrl)
     }
 
     private suspend fun enqueue(
@@ -86,8 +79,9 @@ object RecommendationNotificationSender {
                 putExtra(ParamsHelper.KEY_ENTER_TYPE, ParamsHelper.EnterType.PARSE.type)
                 putExtra(ParamsHelper.KEY_PARSE_URL, content.parseUrl)
             }
+            val message = RecommendationMessageContent.next()
             val post = SendMsgHelper.sendRecommendMsg(
-                msgId, image, content.title, content.action, intent, logType, triggeredAt, splashIntervalSource,
+                msgId, image, message.title, message.action, intent, logType, triggeredAt, splashIntervalSource,
             )
             Log.i(TAG, "type=$logType sent=${post != null}")
             if (post == null) {
@@ -115,8 +109,6 @@ object RecommendationNotificationSender {
     private data class NoticeContent(
         val parseUrl: String,
         val coverUrl: String,
-        val title: String,
-        val action: String,
     )
 
     private fun createCoverBitmap(coverUrl: String): Bitmap? {

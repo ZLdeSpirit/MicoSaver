@@ -99,11 +99,7 @@ object FloatingWindowManager {
             }
             val window = context.getSystemService(WindowManager::class.java) ?: return
             val content = MsFloatingWindowBinding.inflate(LayoutInflater.from(context))
-            val description = sequenceOf(recommendation.desc, recommendation.authorName)
-                .map(String::trim)
-                .firstOrNull { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
-            content.description.text = description
-            content.description.visibility = if (description == null) View.GONE else View.VISIBLE
+            content.description.text = RecommendationMessageContent.next().title
             val onPlay = {
                 if (binding === content && content.root.isAttachedToWindow) {
                     FirebaseHelper.logEvent("float_window_click", bundleOf("scene" to scene.logName))
