@@ -40,6 +40,27 @@ class NotificationIntervalLimiterTest {
     }
 
     @Test
+    fun installEndTimeIsInclusiveAndBlocksOnRecheckAfterExpiry() {
+        val config = NoticeIntervalConfig(installEndTimeSeconds = 86_400L)
+
+        assertTrue(isNoticeInstallEndTimeAllowed(config, 86_399L))
+        assertTrue(isNoticeInstallEndTimeAllowed(config, 86_400L))
+        assertFalse(isNoticeInstallEndTimeAllowed(config, 86_401L))
+    }
+
+    @Test
+    fun missingOrZeroInstallEndTimeDoesNotLimitTheScene() {
+        val configured = mapOf(
+            "home" to NoticeIntervalConfig(installEndTimeSeconds = 86_400L),
+            "fcm_push" to NoticeIntervalConfig(installEndTimeSeconds = 0L),
+        )
+
+        assertFalse(isNoticeInstallEndTimeAllowed(resolveNoticeIntervalConfig(configured, "home"), 86_401L))
+        assertTrue(isNoticeInstallEndTimeAllowed(resolveNoticeIntervalConfig(configured, "fcm_push"), 86_401L))
+        assertTrue(isNoticeInstallEndTimeAllowed(resolveNoticeIntervalConfig(configured, "unlock"), 86_401L))
+    }
+
+    @Test
     fun rangeIncludesStartExcludesEndAndTakesPriority() {
         val config = NoticeIntervalConfig(
             defaultIntervalSeconds = 300L,
