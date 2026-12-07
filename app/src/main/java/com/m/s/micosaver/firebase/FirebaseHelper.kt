@@ -122,6 +122,7 @@ object FirebaseHelper {
                     "ewoiYWRfc2hvd19jbGlja19pbnRlcnZhbCI6MTQ0MCwKImFkX21heF9zaG93X2NvdW50Ijo1MCwKImFkX21heF9jbGlja19jb3VudCI6MjAKfQ==")
                 put("circle_notice_config","ewoiY2lyY2xlX2NvdW50IjoxNSwKImludGVydmFsX3RpbWUiOjQKfQ==")
                 put("media_notice_switch", true)
+                put("notification_splash_ad_interval_minutes", 0L)
                 put("float_window_config", "eyJ1bmxvY2siOnsiaW5zdGFsbF90aW1lIjowLCJpbnN0YWxsX2VuZF90aW1lIjowLCJkZWZhdWx0X2ludGVydmFsIjowLCJpbnN0YWxsX3JhbmdlIjpudWxsLCJpbnN0YWxsX290aGVyIjpudWxsfSwiaG9tZSI6eyJpbnN0YWxsX3RpbWUiOjAsImluc3RhbGxfZW5kX3RpbWUiOjAsImRlZmF1bHRfaW50ZXJ2YWwiOjMwMCwiaW5zdGFsbF9yYW5nZSI6bnVsbCwiaW5zdGFsbF9vdGhlciI6bnVsbH19")
                 put("floating_window_close_percent", 100L)
                 put(
@@ -266,6 +267,9 @@ object FirebaseHelper {
          * 是否开启媒体通知开关
          */
         fun getMediaNoticeSwitch(): Boolean = Firebase.remoteConfig.getBoolean("media_notice_switch")
+
+        fun getNotificationSplashAdIntervalMinutes(): Long =
+            Firebase.remoteConfig.getLong("notification_splash_ad_interval_minutes")
 
         internal fun getNoticeIntervalConfig(): Map<String, NoticeIntervalConfig>? =
             readNoticeIntervalConfig("notice_interval_config", DEFAULT_NOTICE_INTERVAL_SECONDS)

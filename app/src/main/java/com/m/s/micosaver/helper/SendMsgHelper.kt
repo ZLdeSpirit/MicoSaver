@@ -30,6 +30,7 @@ import com.m.s.micosaver.ms
 import com.m.s.micosaver.ui.activity.MsSplashActivity
 import com.m.s.micosaver.utils.Tools
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -126,7 +127,10 @@ object SendMsgHelper {
         action: String,
         intent: Intent,
         source: String,
+        triggeredAt: Long,
+        splashIntervalSource: String = source,
     ): Boolean {
+        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) return false
         if (!ms.isOpenMsg) {
             if (!AppChannelHelper.isPro) {
                 MediaNoticeManager.cancelActiveIfExists("non_purchase_user")
@@ -147,6 +151,8 @@ object SendMsgHelper {
                 ),
                 resolveCircleNoticeConfig(FirebaseHelper.remoteConfig.getCircleNoticeConfig()),
                 source,
+                triggeredAt,
+                splashIntervalSource,
             )
             if (sent) stopCircleNoticeLoops("replaced_by_media_notice")
             return sent
@@ -227,6 +233,8 @@ object SendMsgHelper {
                 title,
                 deleteIntent,
                 source,
+                triggeredAt,
+                splashIntervalSource,
             )
         } else if (firstSent) {
             Log.i(
@@ -273,12 +281,15 @@ object SendMsgHelper {
         title: String,
         deleteIntent: PendingIntent,
         source: String,
+        triggeredAt: Long,
+        splashIntervalSource: String,
     ) {
         val task = CircleTask(source = source, current = 1, total = config.circleCount)
-        task.job = scope.launch(start = CoroutineStart.LAZY) {
+        task.job = scope.launch(Dispatchers.Main, start = CoroutineStart.LAZY) {
             try {
                 for (current in 2..config.circleCount) {
                     delay(config.intervalMillis)
+                    if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) break
                     task.current = current
                     val sent = sendMsg(
                         msgId,

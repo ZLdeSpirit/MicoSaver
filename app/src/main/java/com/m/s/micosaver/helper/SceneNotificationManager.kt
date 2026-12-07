@@ -55,6 +55,7 @@ object SceneNotificationManager {
 
     fun onAppBackgrounded() {
         val backgroundTime = SystemClock.elapsedRealtime()
+        val backgroundTriggeredAt = System.currentTimeMillis()
         scope.launch {
             delay(BACKGROUND_CLASSIFY_DELAY)
             val now = SystemClock.elapsedRealtime()
@@ -67,15 +68,15 @@ object SceneNotificationManager {
             val startTime = markedAt ?: backgroundTime
             val remainingDelay = (totalDelay - (now - startTime)).coerceAtLeast(0L)
             if (scene == Scene.HOME) FloatingWindowManager.onSceneTriggered(scene, remainingDelay)
-            schedule(scene, remainingDelay)
+            schedule(scene, remainingDelay, backgroundTriggeredAt + (startTime - backgroundTime))
         }
     }
 
-    fun schedule(scene: Scene, delayMillis: Long = 0L) {
+    fun schedule(scene: Scene, delayMillis: Long = 0L, triggeredAt: Long = System.currentTimeMillis()) {
         Log.i(TAG, "scene=${scene.logName} scheduled delayMs=$delayMillis")
         scope.launch {
             if (delayMillis > 0L) delay(delayMillis)
-            send(scene)
+            send(scene, triggeredAt)
         }
     }
 
@@ -149,7 +150,7 @@ object SceneNotificationManager {
         })
     }
 
-    private fun send(scene: Scene) {
+    private fun send(scene: Scene, triggeredAt: Long) {
         val blockedReason = blockedReason(scene)
         if (blockedReason != null) {
             Log.i(TAG, "scene=${scene.logName} sent=false reason=$blockedReason")
@@ -159,6 +160,7 @@ object SceneNotificationManager {
             val sent = RecommendationNotificationSender.send(
                 logType = scene.logName,
                 intervalScene = scene.logName,
+                triggeredAt = triggeredAt,
                 finalCheck = { blockedReason(scene) == null },
             )
             Log.i(TAG, "scene=${scene.logName} sent=$sent")

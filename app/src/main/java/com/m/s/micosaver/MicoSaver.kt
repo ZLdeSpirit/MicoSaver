@@ -495,6 +495,12 @@ class MicoSaver : Application(){
             return data.getLong("recommend_request_time", 0)
         }
 
+        var lastSplashAdEventTime: Long
+            get() = data.getLong("last_splash_ad_event_time", 0L)
+            set(value) {
+                data.edit(commit = true) { putLong("last_splash_ad_event_time", value) }
+            }
+
         fun getNoticeLastSentTime(scene: String): Long {
             return data.getLong("notice_last_sent_$scene", 0L)
         }
