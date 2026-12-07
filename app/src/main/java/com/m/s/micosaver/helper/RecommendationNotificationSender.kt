@@ -19,70 +19,105 @@ import kotlin.coroutines.resume
 object RecommendationNotificationSender {
     const val TAG = "RecommendNotice"
 
-    suspend fun send(
+    suspend fun enqueueRecommendation(
         logType: String,
         intervalScene: String,
         triggeredAt: Long,
         splashIntervalSource: String = logType,
         finalCheck: () -> Boolean,
-    ): Boolean {
-        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) return false
-        val recommend = getRecommendations().randomOrNull()
-        if (recommend == null) {
-            Log.i(TAG, "type=$logType sent=false reason=no_recommendation")
-            return false
-        }
-        val image = withContext(Dispatchers.IO) { createCoverBitmap(recommend.cover) }
-        return withContext(Dispatchers.Main) {
-            if (!finalCheck()) {
-                Log.i(TAG, "type=$logType sent=false reason=final_condition")
-                return@withContext false
-            }
-            val sent = sendRecommendation(recommend, image, logType, triggeredAt, splashIntervalSource)
-            Log.i(TAG, "type=$logType sent=$sent")
-            if (sent) {
-                NotificationIntervalLimiter.recordSent(intervalScene)
-                FirebaseHelper.logEvent("ms_send_msg_suc", Bundle().apply {
-                    putString("type", logType)
-                })
-            }
-            sent
+    ): Boolean = enqueue(logType, intervalScene, triggeredAt, splashIntervalSource, finalCheck) {
+        getRecommendations().randomOrNull()?.let { recommend ->
+            NoticeContent(
+                recommend.url, recommend.cover,
+                recommend.desc.ifBlank { recommend.authorName.ifBlank { ms.getString(R.string.ms_app_name) } },
+                ms.getString(R.string.ms_view),
+            )
         }
     }
 
-    private suspend fun getRecommendations(): ArrayList<RecommendBean> =
+    suspend fun enqueueVideo(
+        parseUrl: String,
+        coverUrl: String,
+        title: String,
+        action: String,
+        triggeredAt: Long,
+        finalCheck: () -> Boolean,
+        onPostFailed: () -> Unit,
+    ): Boolean = enqueue(
+        logType = NotificationIntervalLimiter.FCM_PUSH,
+        intervalScene = NotificationIntervalLimiter.FCM_PUSH,
+        triggeredAt = triggeredAt,
+        splashIntervalSource = "fcm_video",
+        finalCheck = finalCheck,
+        analyticsType = ParamsHelper.EnterType.PARSE.type,
+        onPostFailed = onPostFailed,
+    ) {
+        NoticeContent(parseUrl, coverUrl, title, action)
+    }
+
+    private suspend fun enqueue(
+        logType: String,
+        intervalScene: String,
+        triggeredAt: Long,
+        splashIntervalSource: String,
+        finalCheck: () -> Boolean,
+        analyticsType: String = logType,
+        onPostFailed: () -> Unit = {},
+        prepare: suspend () -> NoticeContent?,
+    ): Boolean {
+        val canSend = {
+            finalCheck() &&
+                (ms.isOpenMsg || MediaNoticeManager.canSendMediaNotice()) &&
+                SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)
+        }
+        return RecommendationDeliveryQueue.enqueue(intervalScene, canSend) deliver@{
+            val content = prepare()
+            if (content == null) {
+                Log.i(TAG, "type=$logType sent=false reason=no_recommendation")
+                return@deliver
+            }
+            val image = withContext(Dispatchers.IO) { createCoverBitmap(content.coverUrl) }
+            if (!canSend()) {
+                Log.i(TAG, "type=$logType sent=false reason=final_condition")
+                return@deliver
+            }
+            val msgId = SendMsgHelper.getMsgId()
+            val intent = SendMsgHelper.createMsgIntent(msgId).apply {
+                putExtra(ParamsHelper.KEY_ENTER_TYPE, ParamsHelper.EnterType.PARSE.type)
+                putExtra(ParamsHelper.KEY_PARSE_URL, content.parseUrl)
+            }
+            val post = SendMsgHelper.sendRecommendMsg(
+                msgId, image, content.title, content.action, intent, logType, triggeredAt, splashIntervalSource,
+            )
+            Log.i(TAG, "type=$logType sent=${post != null}")
+            if (post == null) {
+                onPostFailed()
+                return@deliver
+            }
+            try {
+                NotificationIntervalLimiter.recordSent(intervalScene)
+                FirebaseHelper.logEvent("ms_send_msg_suc", Bundle().apply {
+                    putString("type", analyticsType)
+                })
+            } finally {
+                post.cycle?.join()
+            }
+        }
+    }
+
+    private suspend fun getRecommendations(): List<RecommendBean> =
         suspendCancellableCoroutine { continuation ->
             RecommendManager.getPurchaseUserFunList { list ->
                 if (continuation.isActive) continuation.resume(list)
             }
         }
 
-    private fun sendRecommendation(
-        recommend: RecommendBean,
-        image: Bitmap?,
-        logType: String,
-        triggeredAt: Long,
-        splashIntervalSource: String,
-    ): Boolean {
-        val msgId = SendMsgHelper.getMsgId()
-        val intent = SendMsgHelper.createMsgIntent(msgId).apply {
-            putExtra(ParamsHelper.KEY_ENTER_TYPE, ParamsHelper.EnterType.PARSE.type)
-            putExtra(ParamsHelper.KEY_PARSE_URL, recommend.url)
-        }
-        val title = recommend.desc.ifBlank {
-            recommend.authorName.ifBlank { ms.getString(R.string.ms_app_name) }
-        }
-        return SendMsgHelper.sendRecommendMsg(
-            msgId,
-            image,
-            title,
-            ms.getString(R.string.ms_view),
-            intent,
-            source = logType,
-            triggeredAt = triggeredAt,
-            splashIntervalSource = splashIntervalSource,
-        )
-    }
+    private data class NoticeContent(
+        val parseUrl: String,
+        val coverUrl: String,
+        val title: String,
+        val action: String,
+    )
 
     private fun createCoverBitmap(coverUrl: String): Bitmap? {
         if (coverUrl.isBlank()) return null

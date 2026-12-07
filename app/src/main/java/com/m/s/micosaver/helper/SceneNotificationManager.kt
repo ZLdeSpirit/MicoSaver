@@ -157,13 +157,13 @@ object SceneNotificationManager {
             return
         }
         scope.launch {
-            val sent = RecommendationNotificationSender.send(
+            val queued = RecommendationNotificationSender.enqueueRecommendation(
                 logType = scene.logName,
                 intervalScene = scene.logName,
                 triggeredAt = triggeredAt,
                 finalCheck = { blockedReason(scene) == null },
             )
-            Log.i(TAG, "scene=${scene.logName} sent=$sent")
+            Log.i(TAG, "scene=${scene.logName} queued=$queued")
         }
     }
 

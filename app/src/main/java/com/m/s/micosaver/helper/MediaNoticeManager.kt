@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -28,7 +27,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlin.random.Random
 
@@ -50,6 +48,7 @@ internal object MediaNoticeManager {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
     private var circleTask: MediaCircleTask? = null
+    private var activeToken: String? = null
     private var currentCircle = 0
     private var totalCircle = 0
     private var isNoticeShown = false
@@ -58,12 +57,14 @@ internal object MediaNoticeManager {
     fun send(
         title: String,
         action: String,
-        contentIntent: Intent,
+        contentIntent: PendingIntent,
+        deleteIntent: PendingIntent,
+        token: String,
         ordinaryConfig: CircleNoticeConfig,
         source: String,
         triggeredAt: Long,
         splashIntervalSource: String,
-    ): Boolean {
+    ): RecommendationPost? {
         ensureChannel()
         val now = SystemClock.elapsedRealtime()
         if (resetPolicy.shouldReset(now)) {
@@ -76,37 +77,32 @@ internal object MediaNoticeManager {
             )
         }
 
-        val previousTask = circleTask
         val newTotalCircle = resolveMediaCircleCount(ordinaryConfig)
-        val sent = notify(title, action, contentIntent, silent = false)
+        val sent = notify(title, action, contentIntent, deleteIntent, silent = false)
         Log.i(
             TAG,
             "source=$source id=$NOTIFICATION_ID current=1 total=$newTotalCircle " +
                 "silent=false sent=$sent",
         )
-        if (!sent) return false
-        previousTask?.job?.cancel()
+        if (!sent) return null
+        activeToken = token
         totalCircle = newTotalCircle
         currentCircle = 1
         circleTask = null
         if (newTotalCircle > 1) {
             val task = MediaCircleTask(source = source, current = 1, total = newTotalCircle)
-            task.job = scope.launch(start = CoroutineStart.LAZY) {
+            task.job = scope.launch(Dispatchers.Main, start = CoroutineStart.LAZY) {
                 try {
                     for (current in 2..task.total) {
                         delay(MEDIA_INTERVAL_MILLIS)
-                        val updateSent = withContext(Dispatchers.Main) {
-                            if (!canSendMediaNotice()) {
-                                cancelActiveIfExists("condition_changed")
-                                return@withContext false
-                            }
-                            if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) {
-                                return@withContext false
-                            }
-                            task.current = current
-                            currentCircle = current
-                            notify(title, action, contentIntent, silent = true)
+                        if (!canSendMediaNotice()) {
+                            cancelActiveIfExists("condition_changed")
+                            break
                         }
+                        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) break
+                        task.current = current
+                        currentCircle = current
+                        val updateSent = notify(title, action, contentIntent, deleteIntent, silent = true)
                         Log.i(
                             TAG,
                             "source=$source id=$NOTIFICATION_ID current=$current total=${task.total} " +
@@ -128,12 +124,14 @@ internal object MediaNoticeManager {
             )
             task.job.start()
         }
-        return true
+        return RecommendationPost(circleTask?.job)
     }
 
     @Synchronized
-    fun cancelIfMediaNotice(notificationId: Int, reason: String): Boolean {
+    fun cancelIfMediaNotice(notificationId: Int, reason: String, token: String?): Boolean {
         if (notificationId != NOTIFICATION_ID) return false
+        if (activeToken != null && activeToken != token) return true
+        if (reason == "clicked" && circleTask != null) RecommendationDeliveryQueue.onActiveNoticeClicked()
         cancelActive(reason)
         return true
     }
@@ -148,17 +146,12 @@ internal object MediaNoticeManager {
     private fun notify(
         title: String,
         action: String,
-        contentIntent: Intent,
+        contentIntent: PendingIntent,
+        deleteIntent: PendingIntent,
         silent: Boolean,
     ): Boolean {
         return try {
             val session = getOrCreateSession(title, action)
-            val pendingIntent = PendingIntent.getActivity(
-                ms,
-                NOTIFICATION_ID,
-                contentIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
             val manager = NotificationManagerCompat.from(ms)
             val builder = NotificationCompat.Builder(
                 ms,
@@ -167,11 +160,12 @@ internal object MediaNoticeManager {
                 .setSmallIcon(R.mipmap.ms_ic_launcher)
                 .setContentTitle(title)
                 .setContentText(action)
-                .setContentIntent(pendingIntent)
+                .setContentIntent(contentIntent)
+                .setDeleteIntent(deleteIntent)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOngoing(true)
+                .setOngoing(false)
                 .setAutoCancel(false)
                 .setStyle(MediaStyleNotificationHelper.MediaStyle(session))
             if (silent) {
@@ -248,7 +242,7 @@ internal object MediaNoticeManager {
         )
     }
 
-    private fun canSendMediaNotice(): Boolean {
+    fun canSendMediaNotice(): Boolean {
         return !ms.isOpenMsg && AppChannelHelper.isPro &&
             FirebaseHelper.remoteConfig.getMediaNoticeSwitch()
     }
@@ -257,6 +251,7 @@ internal object MediaNoticeManager {
         val source = circleTask?.source ?: "unknown"
         circleTask?.job?.cancel()
         circleTask = null
+        activeToken = null
         NotificationManagerCompat.from(ms).cancel(NOTIFICATION_ID)
         isNoticeShown = false
         resetPolicy.recordCancellation(SystemClock.elapsedRealtime())

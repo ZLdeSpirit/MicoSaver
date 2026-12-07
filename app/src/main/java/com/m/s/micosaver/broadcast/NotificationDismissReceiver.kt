@@ -11,6 +11,7 @@ class NotificationDismissReceiver : BroadcastReceiver() {
         SendMsgHelper.cancelCircleNotice(
             intent?.getIntExtra(ParamsHelper.KEY_MSG_ID, -1) ?: -1,
             "dismissed",
+            intent?.getStringExtra(ParamsHelper.KEY_NOTICE_DELIVERY_TOKEN),
         )
     }
 }

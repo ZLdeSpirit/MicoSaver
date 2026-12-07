@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.Bitmap
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -41,7 +42,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
-import java.util.concurrent.ConcurrentHashMap
+import java.util.UUID
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 import kotlin.math.abs
@@ -54,7 +55,7 @@ object SendMsgHelper {
 
     private var msgId = 89493
     private var requestCode = 84300
-    private val circleTasks = ConcurrentHashMap<Int, CircleTask>()
+    private var circleTask: CircleTask? = null
     val fcmToken by lazy { FcmToken() }
 
     fun getRequestCode(): Int {
@@ -120,7 +121,7 @@ object SendMsgHelper {
         }
     }
 
-    fun sendRecommendMsg(
+    internal fun sendRecommendMsg(
         msgId: Int,
         image: Bitmap?,
         title: String,
@@ -129,57 +130,49 @@ object SendMsgHelper {
         source: String,
         triggeredAt: Long,
         splashIntervalSource: String = source,
-    ): Boolean {
-        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) return false
-        if (!ms.isOpenMsg) {
-            if (!AppChannelHelper.isPro) {
-                MediaNoticeManager.cancelActiveIfExists("non_purchase_user")
-                Log.i(MediaNoticeManager.TAG, "sent=false reason=non_purchase_user")
-                return false
-            }
-            if (!FirebaseHelper.remoteConfig.getMediaNoticeSwitch()) {
-                MediaNoticeManager.cancelActiveIfExists("switch_off")
-                Log.i(MediaNoticeManager.TAG, "sent=false reason=switch_off")
-                return false
-            }
-            val sent = MediaNoticeManager.send(
-                title,
-                action,
-                Intent(intent).putExtra(
-                    ParamsHelper.KEY_MSG_ID,
-                    MediaNoticeManager.NOTIFICATION_ID,
-                ),
-                resolveCircleNoticeConfig(FirebaseHelper.remoteConfig.getCircleNoticeConfig()),
-                source,
-                triggeredAt,
-                splashIntervalSource,
-            )
-            if (sent) stopCircleNoticeLoops("replaced_by_media_notice")
-            return sent
+    ): RecommendationPost? {
+        if (!SplashAdNotificationGate.canSend(splashIntervalSource, triggeredAt)) return null
+        val useMedia = !ms.isOpenMsg
+        if (useMedia && !AppChannelHelper.isPro) {
+            MediaNoticeManager.cancelActiveIfExists("non_purchase_user")
+            Log.i(MediaNoticeManager.TAG, "sent=false reason=non_purchase_user")
+            return null
         }
-        MediaNoticeManager.cancelActiveIfExists("notification_permission_granted")
+        if (useMedia && !FirebaseHelper.remoteConfig.getMediaNoticeSwitch()) {
+            MediaNoticeManager.cancelActiveIfExists("switch_off")
+            Log.i(MediaNoticeManager.TAG, "sent=false reason=switch_off")
+            return null
+        }
+        val notificationId = if (useMedia) MediaNoticeManager.NOTIFICATION_ID else msgId
+        val token = UUID.randomUUID().toString()
+        val deliveryUri = Uri.fromParts("ms-notice", token, null)
         val pendingIntent = PendingIntent.getActivity(
             ms,
             getRequestCode(),
-            intent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            } else {
-                PendingIntent.FLAG_UPDATE_CURRENT
-            }
+            Intent(intent).apply {
+                data = deliveryUri
+                putExtra(ParamsHelper.KEY_MSG_ID, notificationId)
+                putExtra(ParamsHelper.KEY_NOTICE_DELIVERY_TOKEN, token)
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val deleteIntent = PendingIntent.getBroadcast(
             ms,
             getRequestCode(),
             Intent(ms, NotificationDismissReceiver::class.java).apply {
-                putExtra(ParamsHelper.KEY_MSG_ID, msgId)
+                data = deliveryUri
+                putExtra(ParamsHelper.KEY_MSG_ID, notificationId)
+                putExtra(ParamsHelper.KEY_NOTICE_DELIVERY_TOKEN, token)
             },
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            } else {
-                PendingIntent.FLAG_UPDATE_CURRENT
-            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val config = resolveCircleNoticeConfig(FirebaseHelper.remoteConfig.getCircleNoticeConfig())
+        if (useMedia) {
+            return MediaNoticeManager.send(
+                title, action, pendingIntent, deleteIntent, token, config, source, triggeredAt, splashIntervalSource,
+            )
+        }
+        MediaNoticeManager.cancelActiveIfExists("notification_permission_granted")
         val smallLayout = RemoteViews(ms.packageName, R.layout.ms_notification_small).apply {
             setImageViewBitmap(R.id.imageIv, image)
             setTextViewText(R.id.titleTv, title)
@@ -204,7 +197,6 @@ object SendMsgHelper {
             setTextViewText(R.id.actionBtnText, action)
             setOnClickPendingIntent(R.id.notificationContainer, pendingIntent)
         }
-        val config = resolveCircleNoticeConfig(FirebaseHelper.remoteConfig.getCircleNoticeConfig())
         val firstSent = sendMsg(
             msgId,
             MsgType.HEIGHT,
@@ -220,49 +212,28 @@ object SendMsgHelper {
             "source=$source id=$msgId current=1 total=${config.circleCount} " +
                 "intervalMs=${config.intervalMillis} silent=false sent=$firstSent",
         )
-        if (firstSent) {
-            stopCircleNoticeLoops("replaced_by_new_notice")
-        }
-        if (firstSent && config.circleCount > 1) {
+        if (!firstSent) return null
+        val cycle = if (config.circleCount > 1) {
             startCircleNotice(
-                msgId,
-                config,
-                smallLayout,
-                mediumLayout,
-                bigLayout,
-                title,
-                deleteIntent,
-                source,
-                triggeredAt,
-                splashIntervalSource,
+                msgId, token, config, smallLayout, mediumLayout, bigLayout, title, deleteIntent, source,
+                triggeredAt, splashIntervalSource,
             )
-        } else if (firstSent) {
-            Log.i(
-                CIRCLE_NOTICE_TAG,
-                "source=$source id=$msgId loop=false reason=circle_count_one",
-            )
+        } else {
+            Log.i(CIRCLE_NOTICE_TAG, "source=$source id=$msgId loop=false reason=circle_count_one")
+            null
         }
-        return firstSent
+        return RecommendationPost(cycle)
     }
 
-    private fun stopCircleNoticeLoops(reason: String) {
-        circleTasks.entries.toList().forEach { (id, task) ->
-            if (circleTasks.remove(id, task)) {
-                task.job.cancel()
-                Log.i(
-                    CIRCLE_NOTICE_TAG,
-                    "source=${task.source} id=$id stopped reason=$reason " +
-                        "current=${task.current} total=${task.total}",
-                )
-            }
-        }
-    }
-
-    fun cancelCircleNotice(msgId: Int, reason: String) {
+    fun cancelCircleNotice(msgId: Int, reason: String, token: String? = null) {
         if (msgId <= 0) return
-        if (MediaNoticeManager.cancelIfMediaNotice(msgId, reason)) return
-        val task = circleTasks.remove(msgId)
-        task?.job?.cancel()
+        if (MediaNoticeManager.cancelIfMediaNotice(msgId, reason, token)) return
+        val task = circleTask?.takeIf { it.id == msgId }
+        if (task != null) {
+            if (task.token != token) return
+            if (reason == "clicked") RecommendationDeliveryQueue.onActiveNoticeClicked()
+            task.job.cancel()
+        }
         NotificationManagerCompat.from(ms).cancel(msgId)
         Log.i(
             CIRCLE_NOTICE_TAG,
@@ -274,6 +245,7 @@ object SendMsgHelper {
 
     private fun startCircleNotice(
         msgId: Int,
+        token: String,
         config: CircleNoticeConfig,
         smallLayout: RemoteViews,
         mediumLayout: RemoteViews?,
@@ -283,8 +255,8 @@ object SendMsgHelper {
         source: String,
         triggeredAt: Long,
         splashIntervalSource: String,
-    ) {
-        val task = CircleTask(source = source, current = 1, total = config.circleCount)
+    ): Job {
+        val task = CircleTask(msgId, token, source, current = 1, total = config.circleCount)
         task.job = scope.launch(Dispatchers.Main, start = CoroutineStart.LAZY) {
             try {
                 for (current in 2..config.circleCount) {
@@ -309,7 +281,8 @@ object SendMsgHelper {
                     if (!sent) break
                 }
             } finally {
-                if (circleTasks.remove(msgId, task)) {
+                if (circleTask === task) {
+                    circleTask = null
                     Log.i(
                         CIRCLE_NOTICE_TAG,
                         "source=$source id=$msgId loop=finished " +
@@ -318,13 +291,14 @@ object SendMsgHelper {
                 }
             }
         }
-        circleTasks.put(msgId, task)?.job?.cancel()
+        circleTask = task
         Log.i(
             CIRCLE_NOTICE_TAG,
             "source=$source id=$msgId loop=started total=${config.circleCount} " +
                 "intervalMs=${config.intervalMillis}",
         )
         task.job.start()
+        return task.job
     }
 
     private fun createNotification(
@@ -426,8 +400,10 @@ object SendMsgHelper {
     }
 
     private class CircleTask(
+        val id: Int,
+        val token: String,
         val source: String,
-        @Volatile var current: Int,
+        var current: Int,
         val total: Int,
     ) {
         lateinit var job: Job
@@ -596,3 +572,5 @@ fun RemoteViews.setOnClickPendingIntent(viewId: Int, intent: Intent): PendingInt
     setOnClickPendingIntent(viewId, pendingIntent)
     return pendingIntent
 }
+
+internal data class RecommendationPost(val cycle: Job?)

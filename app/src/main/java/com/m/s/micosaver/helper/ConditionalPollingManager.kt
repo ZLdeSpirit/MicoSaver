@@ -101,7 +101,7 @@ object ConditionalPollingManager {
             Log.i(TAG, "source=$source sent=false reason=$blockedReason")
             return
         }
-        val sent = RecommendationNotificationSender.send(
+        val queued = RecommendationNotificationSender.enqueueRecommendation(
             logType = NotificationIntervalLimiter.FCM_PUSH,
             intervalScene = NotificationIntervalLimiter.FCM_PUSH,
             triggeredAt = triggeredAt,
@@ -110,7 +110,7 @@ object ConditionalPollingManager {
                 !directFcmGate.isActive && FcmNotificationConditions.blockedReason() == null
             },
         )
-        Log.i(TAG, "source=$source sent=$sent")
+        Log.i(TAG, "source=$source queued=$queued")
     }
 
     internal suspend fun onAlarmTriggered(source: String, triggeredAt: Long) {
