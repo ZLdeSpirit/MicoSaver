@@ -25,7 +25,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 object ConditionalPollingManager {
@@ -80,11 +79,6 @@ object ConditionalPollingManager {
         if (count == 0) enqueueImmediate(trigger)
     }
 
-    fun saveFcmMessage(data: Map<String, String>) {
-        ms.data.lastFcmMessage = JSONObject(data).toString()
-        Log.i(TAG, "saved fcm message type=${data["msg_type"] ?: "0"}")
-    }
-
     fun enqueueImmediate(trigger: String) {
         val request = OneTimeWorkRequestBuilder<ConditionalImmediateWorker>()
             .setInputData(sourceData("$SOURCE_WORK_IMMEDIATE:$trigger"))
@@ -102,12 +96,7 @@ object ConditionalPollingManager {
             Log.i(TAG, "source=$source sent=false reason=direct_fcm_in_progress")
             return
         }
-        val message = getSavedFcmMessage()
-        if (message == null) {
-            Log.i(TAG, "source=$source sent=false reason=no_saved_fcm")
-            return
-        }
-        val blockedReason = FcmNotificationConditions.blockedReason(message)
+        val blockedReason = FcmNotificationConditions.blockedReason()
         if (blockedReason != null) {
             Log.i(TAG, "source=$source sent=false reason=$blockedReason")
             return
@@ -116,9 +105,7 @@ object ConditionalPollingManager {
             logType = NotificationIntervalLimiter.FCM_PUSH,
             intervalScene = NotificationIntervalLimiter.FCM_PUSH,
             finalCheck = {
-                val latestMessage = getSavedFcmMessage()
-                !directFcmGate.isActive && latestMessage != null &&
-                    FcmNotificationConditions.blockedReason(latestMessage) == null
+                !directFcmGate.isActive && FcmNotificationConditions.blockedReason() == null
             },
         )
         Log.i(TAG, "source=$source sent=$sent")
@@ -139,19 +126,6 @@ object ConditionalPollingManager {
             ExistingWorkPolicy.APPEND_OR_REPLACE,
             request,
         )
-    }
-
-    private fun getSavedFcmMessage(): Map<String, String>? {
-        val value = ms.data.lastFcmMessage ?: return null
-        return try {
-            val json = JSONObject(value)
-            buildMap {
-                json.keys().forEach { key -> put(key, json.getString(key)) }
-            }
-        } catch (e: Exception) {
-            Log.i(TAG, "read saved fcm failed", e)
-            null
-        }
     }
 
     private fun enqueuePeriodicWork() {
