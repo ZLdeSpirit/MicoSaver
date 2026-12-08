@@ -2,10 +2,10 @@ package com.m.s.micosaver
 
 object Constant {
 
-    val TOPIC = listOf("MicoSavernew")
+    val TOPIC = listOf("VidLoad")
 
     //TODO修改热云key
-    const val RE_YUN_KEY = "N2Q5OWFmMWNjMzY1ZjU0Yw=="
+    const val RE_YUN_KEY = "OTBiODcwZjdlMGRhZjM0Mg=="
 
     //TODO修改j解析链接
 //    const val ANALYSIS_URL = "https://test.twothreemedia.xyz/vi/dpl?yiu="//DEBUG
@@ -17,6 +17,6 @@ object Constant {
 
     const val API_URL = "https://api.twothreemedia.xyz/check/ka/"//RELEASE
 
-    const val BASE_RECOMMEND_URL = "https://test.twothreemedia.xyz/vi/res?k=20"// test
-//    const val BASE_RECOMMEND_URL = "https://api.twothreemedia.xyz/vi/res?k=20"// release
+//    const val BASE_RECOMMEND_URL = "https://test.twothreemedia.xyz/vi/res?k=20"// test
+    const val BASE_RECOMMEND_URL = "https://api.twothreemedia.xyz/vi/res?k=20"// release
 }

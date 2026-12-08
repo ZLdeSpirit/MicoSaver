@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:156271736508:android:5626a9306087d5673b82b9",
+        "mobilesdk_app_id": "1:156271736508:android:8b0e2fd22eb811c83b82b9",
         "android_client_info": {
-          "package_name": "com.mico.saver.videokeeper"
+          "package_name": "com.videodownload.hdsaver"
         }
       },
       "oauth_client": [],
@@ -22,8 +22,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": []
         }
-      },
-      "admob_app_id": "ca-app-pub-8109756501810584~6175729401"
+      }
     }
   ],
   "configuration_version": "1"
