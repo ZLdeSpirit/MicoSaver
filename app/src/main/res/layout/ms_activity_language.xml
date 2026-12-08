@@ -8,10 +8,11 @@
     <RelativeLayout
         android:id="@+id/titleLl"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
+        android:minHeight="40dp"
         app:layout_constraintTop_toTopOf="parent"
         android:gravity="center_vertical"
-        android:layout_marginTop="44dp"
+        android:layout_marginTop="60dp"
         android:layout_marginHorizontal="16dp">
         <ImageView
             android:id="@+id/backBtn"
@@ -34,9 +35,17 @@
             android:id="@+id/okBtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@drawable/ms_btn_type_2"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="64dp"
+            android:minHeight="36dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
             android:text="@string/ms_ok"
-            android:textSize="20sp"
-            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/ms_c_031c30"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             />
@@ -45,9 +54,15 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
-        android:layout_height="360dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="6dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@+id/titleLl"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+        app:layout_constraintBottom_toTopOf="@id/nativeContainer"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:spanCount="2"/>
 
     <FrameLayout
         android:id="@+id/nativeContainer"

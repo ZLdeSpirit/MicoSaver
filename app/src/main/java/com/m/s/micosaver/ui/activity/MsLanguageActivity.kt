@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.isGone
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.m.s.micosaver.R
 import com.m.s.micosaver.ad.AdHelper
@@ -105,7 +104,19 @@ class MsLanguageActivity : BaseActivity() {
             ms.data.languageCode ?: "en"
         }
 
-        private val languageList = ms.languageList
+        private val flags = linkedMapOf(
+            "en" to R.drawable.ms_language_flag_gb,
+            "ru" to R.drawable.ms_language_flag_ru,
+            "ko" to R.drawable.ms_language_flag_kr,
+            "ja" to R.drawable.ms_language_flag_jp,
+            "es" to R.drawable.ms_language_flag_es,
+            "hi" to R.drawable.ms_language_flag_in,
+            "pt" to R.drawable.ms_language_flag_pt,
+            "fr" to R.drawable.ms_language_flag_fr,
+        )
+        private val languageList = ms.languageList.associate { it }.let { names ->
+            flags.keys.map { code -> code to names.getValue(code) }
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LanguageHolder {
             return LanguageHolder(
@@ -121,14 +132,14 @@ class MsLanguageActivity : BaseActivity() {
         override fun onBindViewHolder(holder: LanguageHolder, position: Int) {
             holder.binding.apply {
                 languageList[position].run {
-                    languageTv.text = second
-                    val isSelect = first == selectCode
-                    if (isSelect) {
-                        itemRoot.setBackgroundResource(R.drawable.ms_rect_storke_46c6fb_c_16)
-                    } else {
-                        itemRoot.setBackgroundResource(R.drawable.ms_rect_1f334d_c_16)
+                    languageTv.text = when (first) {
+                        "ko" -> "한국어"
+                        "hi" -> "हिन्दी"
+                        else -> second
                     }
-                    languageSelectedIv.isVisible = isSelect
+                    languageFlagIv.setImageResource(flags.getValue(first))
+                    val isSelect = first == selectCode
+                    root.isSelected = isSelect
                     root.setOnClickListener {
                         if (isSelect) return@setOnClickListener
                         selectCode = first
